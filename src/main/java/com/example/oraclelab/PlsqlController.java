@@ -70,7 +70,7 @@ public class PlsqlController {
         return catalog.randomQuestion(category, topic)
                 .<Map<String, Object>>map(q -> Map.of("ok", true, "qid", q.qid(), "topic", q.topicTitle(),
                         "category", q.category(), "q", q.quiz().q(), "choices", q.quiz().choices()))
-                .orElse(Map.of("ok", false, "error", "출제할 문제가 없습니다."));
+                .orElse(Map.of("ok", false, "error", "출제할 문제가 없습니다.!"));
     }
 
     @PostMapping("/api/plsql/quiz/check")
