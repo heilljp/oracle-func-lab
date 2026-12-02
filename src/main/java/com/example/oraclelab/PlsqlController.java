@@ -70,14 +70,14 @@ public class PlsqlController {
         return catalog.randomQuestion(category, topic)
                 .<Map<String, Object>>map(q -> Map.of("ok", true, "qid", q.qid(), "topic", q.topicTitle(),
                         "category", q.category(), "q", q.quiz().q(), "choices", q.quiz().choices()))
-                .orElse(Map.of("ok", false, "error", "출제할 문제가 없습니다."));
+                .orElse(Map.of("ok", false, "error", "출제할 문제가 없습니다._브런치02"));
     }
 
     @PostMapping("/api/plsql/quiz/check")
     @ResponseBody
     public Map<String, Object> check(@RequestBody Map<String, Object> body) {
         Optional<PlsqlCatalog.Question> q = catalog.question(String.valueOf(body.get("qid")));
-        if (q.isEmpty()) return Map.of("ok", false, "error", "출제된 문제가 아닙니다.");
+        if (q.isEmpty()) return Map.of("ok", false, "error", "출제된 문제가 아닙니다._브런치02");
         int choice;
         try {
             choice = Integer.parseInt(String.valueOf(body.get("choice")));
