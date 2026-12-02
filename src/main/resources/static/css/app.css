@@ -42,7 +42,7 @@ pre.syntax { background: var(--code); color: #e6edf7; padding: 12px 14px; border
 textarea.sql { width: 100%; font-family: var(--font-code); font-size: var(--fs-code); padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; resize: vertical; }
 textarea.big { min-height: 150px; }
 .actions { margin-top: 8px; display: flex; gap: 8px; }
-button, .btn { background: var(--accent); color: #fff; border: 0; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.875rem; display: inline-block; }
+button, .btn { background: var(--accent); color: var(--on-accent, #fff); border: 0; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.875rem; display: inline-block; }
 button:hover, .btn:hover { filter: brightness(1.08); text-decoration: none; }
 button.reset, button.ghost { background: #eef0f5; color: #344054; }
 .out { margin-top: 10px; overflow-x: auto; }
@@ -126,7 +126,7 @@ textarea.sql.flash { animation: flashbg 0.8s ease-out; }
 .adv { margin-top: 8px; }
 
 /* ---- 사이드바: 선택된 메뉴 ---- */
-.mainnav a.active, .cat details a.active { background: var(--accent); color: #fff; font-weight: 700; }
+.mainnav a.active, .cat details a.active { background: var(--accent); color: var(--on-accent, #fff); font-weight: 700; }
 .mainnav a.active:hover, .cat details a.active:hover { background: var(--accent); }
 .cat details.has-active > summary { color: var(--accent); }
 
@@ -188,6 +188,9 @@ html[data-theme="dark"] .choices button.wrong { background: #3a1a18; }
 .swatches { display: flex; gap: 8px; }
 .swatches button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; padding: 0; }
 .swatches button.on { border-color: var(--ink); }
+.accentpick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.accentpick input[type=color] { width: 44px; height: 34px; padding: 2px; border-radius: 8px; cursor: pointer; }
+.accentpick input[type=text] { width: 110px; font-family: var(--font-code); }
 .preview { margin-top: 18px; }
 
 /* ---- access / filter 해설 ---- */
@@ -212,7 +215,7 @@ html[data-theme="dark"] .phint { color: #fdb022; }
 .sidebar-foot .small { margin: 0 0 6px; padding: 4px 10px; }
 .footlink { display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink); font-weight: 600; }
 .footlink:hover { background: var(--accent-soft); text-decoration: none; }
-.footlink.active { background: var(--accent); color: #fff; }
+.footlink.active { background: var(--accent); color: var(--on-accent, #fff); }
 
 .naverbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 12px 0; background: var(--panel); }
 .naverbox h3 { margin: 0 0 6px; }

@@ -807,7 +807,11 @@ document.addEventListener('click', async ev => {
             $('s-' + k).value = s[k];
             $('v-' + k).textContent = s[k] + units[k];
         });
-        $('s-accent').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === s.accent));
+        $('s-accent').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(s.accent).toLowerCase()));
+        if ($('s-accentPick')) {
+            $('s-accentPick').value = /^#[0-9a-fA-F]{6}$/.test(s.accent) ? s.accent : '#c74634';
+            if (document.activeElement !== $('s-accentHex')) $('s-accentHex').value = s.accent;
+        }
     }
     function change(k, v) {
         s[k] = v;
@@ -819,6 +823,19 @@ document.addEventListener('click', async ev => {
     ['uiFontCustom', 'codeFontCustom'].forEach(k => $('s-' + k).addEventListener('input', e => change(k, e.target.value)));
     Object.keys(units).forEach(k => $('s-' + k).addEventListener('input', e => change(k, Number(e.target.value))));
     $('s-accent').querySelectorAll('button').forEach(b => b.addEventListener('click', () => change('accent', b.dataset.c)));
+    $('s-accentPick').addEventListener('input', e => { $('s-accentMsg').textContent = ''; change('accent', e.target.value); $('s-accentHex').value = e.target.value; });
+    $('s-accentHex').addEventListener('input', e => {
+        let v = e.target.value.trim();
+        if (v && v[0] !== '#') v = '#' + v;
+        if (/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(v)) {
+            if (v.length === 4) v = '#' + v.slice(1).split('').map(c => c + c).join('');
+            $('s-accentMsg').textContent = '';
+            change('accent', v.toLowerCase());
+        } else {
+            $('s-accentMsg').textContent = '#RRGGBB 형식(예: #0ea5e9)으로 입력하세요.';
+        }
+    });
+    $('s-accentHex').addEventListener('blur', () => sync());
     $('s-reset').addEventListener('click', () => {
         s = Object.assign({}, LS.DEFAULTS, {uiFontCustom: '', codeFontCustom: ''});
         LS.save(s);

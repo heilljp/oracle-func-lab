@@ -26,6 +26,22 @@
         if (!name) return '';
         return /[,"']/.test(name) ? name : '"' + name + '"';
     }
+    function hex2rgb(h) {
+        h = String(h || '').replace('#', '');
+        if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+        return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+    }
+    function mix(rgb, base, a) {   // base 쪽으로 a(0~1) 만큼 섞기
+        return '#' + rgb.map(function (v, i) {
+            var x = Math.round(v * (1 - a) + base[i] * a);
+            return ('0' + x.toString(16)).slice(-2);
+        }).join('');
+    }
+    function lum(rgb) {
+        var c = rgb.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
     function apply(s) {
         s = s || load();
         var r = document.documentElement, st = r.style;
@@ -37,8 +53,11 @@
         st.setProperty('--fs-code', s.codeSize + 'px');
         st.setProperty('--lh', String(s.lineHeight));
         st.setProperty('--content-w', s.contentWidth + 'px');
-        st.setProperty('--accent', s.accent);
-        st.setProperty('--accent-soft', r.getAttribute('data-theme') === 'dark' ? '#3a1f1c' : (ACCENT_SOFT[s.accent] || '#fdeceb'));
+        var rgb = hex2rgb(s.accent) || hex2rgb(DEFAULTS.accent);
+        st.setProperty('--accent', s.accent && hex2rgb(s.accent) ? s.accent : DEFAULTS.accent);
+        st.setProperty('--accent-soft', mix(rgb, [255, 255, 255], 0.9));
+        // 강조색 위 글자색: 밝은 색이면 어둡게, 어두운 색이면 흰색
+        st.setProperty('--on-accent', lum(rgb) > 0.5 ? '#111827' : '#ffffff');
         var link = document.getElementById('lab-webfonts');
         if (s.webFonts && !link) {
             link = document.createElement('link');
@@ -52,7 +71,7 @@
         var theme = s.theme;
         if (theme === 'system') theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         r.setAttribute('data-theme', theme);
-        if (theme === 'dark') st.removeProperty('--accent-soft');
+        if (theme === 'dark') st.setProperty('--accent-soft', mix(rgb, [17, 24, 39], 0.78));
     }
     window.LabSettings = {load: load, save: save, apply: apply, DEFAULTS: DEFAULTS, ACCENT_SOFT: ACCENT_SOFT};
     apply(load());
