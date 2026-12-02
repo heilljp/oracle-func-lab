@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  address: 127.0.0.1   # 이 PC에서만 접속 (외부 접속 차단)
+
+spring:
+  application:
+    name: oracle-func-lab
+  thymeleaf:
+    cache: false
+  web:
+    resources:
+      cache:
+        period: 0              # 항상 서버에 재확인
+      chain:
+        strategy:
+          content:
+            enabled: true      # /js/app-<해시>.js 처럼 내용이 바뀌면 URL 이 바뀜 (오래된 캐시 방지)
+            paths: /**
+  datasource:
+    # 기본 = 실제 Oracle. 환경변수로 덮어쓸 수 있습니다.
+    url: ${ORACLE_URL:jdbc:oracle:thin:@//localhost:1521/XEPDB1}
+    username: ${ORACLE_USER:scott}
+    password: ${ORACLE_PASSWORD:tiger}
+    hikari:
+      maximum-pool-size: 5
+  sql:
+    init:
+      mode: never   # Oracle에는 db/sample-emp.sql 을 직접 1회 실행하세요 (README 참고)
+
+lab:
+  max-rows: 200          # 결과 최대 행 수
+  query-timeout-sec: 5   # 쿼리 제한 시간
+  tuning-timeout-sec: 30 # 실행계획(실제 실행)·튜닝 실습 쿼리 제한 시간

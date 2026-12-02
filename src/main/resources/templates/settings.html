@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('화면 설정')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main id="settings">
+        <h1>⚙ 화면 설정</h1>
+        <p class="lead">글꼴, 글자 크기, 테마 등을 바꾸면 <b>즉시 적용</b>되고 이 브라우저에 저장됩니다. (서버나 다른 브라우저에는 영향이 없습니다.)</p>
+
+        <div class="settings-grid">
+            <label for="s-theme">테마</label>
+            <select id="s-theme">
+                <option value="light">밝게</option>
+                <option value="dark">어둡게</option>
+                <option value="system">시스템 설정 따르기</option>
+            </select>
+
+            <label>강조 색</label>
+            <div class="swatches" id="s-accent">
+                <button type="button" data-c="#c74634" style="background:#c74634" title="오라클 레드"></button>
+                <button type="button" data-c="#2563eb" style="background:#2563eb" title="블루"></button>
+                <button type="button" data-c="#168a55" style="background:#168a55" title="그린"></button>
+                <button type="button" data-c="#7c3aed" style="background:#7c3aed" title="퍼플"></button>
+                <button type="button" data-c="#374151" style="background:#374151" title="그레이"></button>
+            </div>
+
+            <label for="s-uiFont">본문 글꼴</label>
+            <select id="s-uiFont">
+                <option value='"Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif'>맑은 고딕 (기본)</option>
+                <option value='"Noto Sans KR", "Malgun Gothic", system-ui, sans-serif'>Noto Sans KR</option>
+                <option value='"NanumGothic", "Nanum Gothic", "Malgun Gothic", sans-serif'>나눔고딕</option>
+                <option value='"Pretendard", "Malgun Gothic", system-ui, sans-serif'>Pretendard</option>
+                <option value='"Segoe UI", system-ui, "Malgun Gothic", sans-serif'>Segoe UI</option>
+                <option value='system-ui, -apple-system, "Malgun Gothic", sans-serif'>시스템 기본</option>
+                <option value='"Batang", "Nanum Myeongjo", serif'>바탕 (명조체)</option>
+                <optgroup label="네이버 무료 글꼴" data-static="naver">
+                    <option value='"NanumBarunGothic", "Nanum Barun Gothic", "나눔바른고딕", "Malgun Gothic", system-ui, sans-serif'>나눔바른고딕</option>
+                    <option value='"NanumMyeongjo", "Nanum Myeongjo", "나눔명조", "Malgun Gothic", system-ui, sans-serif'>나눔명조</option>
+                    <option value='"NanumSquare", "Nanum Square", "나눔스퀘어", "Malgun Gothic", system-ui, sans-serif'>나눔스퀘어</option>
+                    <option value='"NanumSquareNeo", "NanumSquare Neo", "Nanum Square Neo", "나눔스퀘어 네오", "Malgun Gothic", system-ui, sans-serif'>나눔스퀘어 네오</option>
+                    <option value='"NanumSquareRound", "Nanum Square Round", "나눔스퀘어라운드", "Malgun Gothic", system-ui, sans-serif'>나눔스퀘어라운드</option>
+                    <option value='"NanumBarunpen", "Nanum Barunpen", "나눔바른펜", "Malgun Gothic", system-ui, sans-serif'>나눔바른펜</option>
+                    <option value='"Nanum Pen Script", "나눔손글씨 펜", "Malgun Gothic", system-ui, sans-serif'>나눔손글씨 펜</option>
+                    <option value='"Nanum Brush Script", "나눔손글씨 붓", "Malgun Gothic", system-ui, sans-serif'>나눔손글씨 붓</option>
+                    <option value='"MaruBuri", "Maru Buri", "마루 부리", "Malgun Gothic", system-ui, sans-serif'>마루 부리</option>
+                </optgroup>
+            </select>
+
+            <label for="s-uiFontCustom">본문 글꼴 직접 입력</label>
+            <input id="s-uiFontCustom" type="text" list="fontlist" placeholder="예: Gulim  (설치된 글꼴 이름)" autocomplete="off">
+
+            <label for="s-uiSize">본문 글자 크기</label>
+            <div class="rng"><input id="s-uiSize" type="range" min="12" max="22" step="1"><span class="val" id="v-uiSize"></span></div>
+
+            <label for="s-codeFont">코드 글꼴</label>
+            <select id="s-codeFont">
+                <option value='Consolas, "D2Coding", monospace'>Consolas (기본)</option>
+                <option value='"D2Coding", "D2Coding ligature", Consolas, monospace'>D2Coding</option>
+                <option value='"NanumGothicCoding", "Nanum Gothic Coding", Consolas, monospace'>나눔고딕코딩</option>
+                <option value='"Cascadia Mono", "Cascadia Code", Consolas, monospace'>Cascadia Mono</option>
+                <option value='"JetBrains Mono", Consolas, monospace'>JetBrains Mono</option>
+                <option value='"Courier New", monospace'>Courier New</option>
+                <option value='monospace'>시스템 고정폭</option>
+                <optgroup label="네이버 무료 글꼴" data-static="naver">
+                    <option value='"NanumGothicCoding", "Nanum Gothic Coding", "나눔고딕코딩", Consolas, monospace'>나눔고딕코딩 (네이버)</option>
+                </optgroup>
+            </select>
+
+            <label for="s-codeFontCustom">코드 글꼴 직접 입력</label>
+            <input id="s-codeFontCustom" type="text" list="fontlist" placeholder="예: Fira Code" autocomplete="off">
+
+            <label for="s-codeSize">코드 글자 크기</label>
+            <div class="rng"><input id="s-codeSize" type="range" min="11" max="22" step="1"><span class="val" id="v-codeSize"></span></div>
+
+            <label for="s-lineHeight">줄 간격</label>
+            <div class="rng"><input id="s-lineHeight" type="range" min="1.3" max="2" step="0.1"><span class="val" id="v-lineHeight"></span></div>
+
+            <label for="s-contentWidth">본문 최대 너비</label>
+            <div class="rng"><input id="s-contentWidth" type="range" min="720" max="1500" step="20"><span class="val" id="v-contentWidth"></span></div>
+        </div>
+        <div class="fontscan">
+            <h2>🔍 사용 가능한 글꼴 <small>(이 PC 에 설치된 글꼴을 찾아서 목록에 추가합니다)</small></h2>
+            <div id="fontscan-status" class="muted">감지 중…</div>
+            <div class="actions">
+                <button type="button" id="fontscan-all" class="alt">PC 의 모든 글꼴 불러오기</button>
+            </div>
+            <div class="naverbox">
+                <h3>🟢 네이버 무료 글꼴 (나눔 글꼴 · 마루 부리 · 나눔손글씨)</h3>
+                <div id="naver-status" class="muted">확인 중…</div>
+                <ul class="naverlist" id="naver-list"></ul>
+                <div class="actions"><button type="button" id="naver-exact" class="alt">🔍 네이버 글꼴 정확히 찾기 (PC 글꼴 직접 조회)</button></div>
+                <div id="naver-found" class="muted"></div>
+                <label class="chk"><input type="checkbox" id="s-webFonts"> 인터넷에서 나눔 글꼴 불러오기 (설치하지 않아도 사용 · 인터넷 연결 필요 · Google Fonts 경유)</label>
+                <div class="muted">온라인 불러오기 대상: 나눔고딕, 나눔고딕코딩, 나눔명조, 나눔손글씨 펜·붓. 나눔스퀘어 계열, 나눔바른고딕·바른펜, 마루 부리는
+                    <b>PC 에 설치</b>해야 보입니다 (공식 배포처: 네이버 한글한글 아름답게 <code>hangeul.naver.com/font</code>).</div>
+                <div class="muted">라이선스: 네이버 글꼴은 개인·기업 모두 무료로 쓸 수 있고(글꼴 자체를 판매하는 것만 제외) 출처 표기를 권장합니다.</div>
+            </div>
+            <div class="muted" style="margin-top:6px">※ 위 버튼은 Chrome / Edge 의 "로컬 글꼴" 기능을 씁니다. 브라우저가 권한을 물으면 허용해 주세요. 지원하지 않는 브라우저(Firefox, Safari)는 자주 쓰는 글꼴만 자동 감지합니다.</div>
+            <datalist id="fontlist"></datalist>
+        </div>
+        <p class="muted">※ 글꼴은 이 컴퓨터에 <b>설치되어 있어야</b> 적용됩니다. 설치되지 않은 글꼴을 고르면 다음 글꼴로 자동 대체됩니다.</p>
+        <div class="actions"><button type="button" id="s-reset" class="ghost">↺ 기본값으로 되돌리기</button></div>
+
+        <div class="preview">
+            <h2>미리보기</h2>
+            <p>함수 <b>NVL</b> 은 NULL 을 다른 값으로 바꿉니다. 가나다라마바사 ABC abc 0123456789</p>
+            <pre class="syntax">SELECT ename, NVL(comm, 0) AS comm
+  FROM emp
+ WHERE deptno = 30;</pre>
+            <textarea class="sql" rows="3" spellcheck="false">SELECT * FROM dept WHERE deptno = 10</textarea>
+            <table class="grid"><thead><tr><th>ENAME</th><th>SAL</th></tr></thead><tbody><tr><td>KING</td><td>5000</td></tr><tr><td>CLARK</td><td>2450</td></tr></tbody></table>
+            <p><a class="btn" href="#" onclick="return false">버튼 예시</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

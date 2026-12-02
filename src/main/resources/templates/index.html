@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('홈')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <h1>Oracle 함수 학습</h1>
+        <p class="lead">함수 <b th:text="${total}">0</b>개를 설명 → 예제 실행 → 직접 수정 → 퀴즈 순서로 익혀 보세요.
+            모든 예제는 연결된 Oracle DB 에서 <b>실제로 실행</b>됩니다.</p>
+
+        <section th:if="${!#strings.isEmpty(q)}">
+            <h2>검색 결과: “<span th:text="${q}"></span>”</h2>
+            <p th:if="${#lists.isEmpty(hits)}">일치하는 함수가 없습니다.</p>
+            <ul class="hitlist">
+                <li th:each="f : ${hits}">
+                    <a th:href="@{/function/{id}(id=${f.id})}" th:text="${f.name}">함수</a>
+                    <span class="tag" th:text="${f.category}"></span>
+                    <span th:text="${f.summary}"></span>
+                </li>
+            </ul>
+        </section>
+
+        <section th:if="${#strings.isEmpty(q)}">
+            <div class="cards">
+                <div class="card" th:each="entry : ${menu}">
+                    <h3 th:text="${entry.key}">카테고리</h3>
+                    <div class="chips">
+                        <a th:each="f : ${entry.value}" th:href="@{/function/{id}(id=${f.id})}" th:text="${f.name}">함수</a>
+                    </div>
+                </div>
+            </div>
+            <h2>학습 방법</h2>
+            <ol>
+                <li>왼쪽 목록에서 함수를 골라 문법과 설명을 읽습니다.</li>
+                <li>예제의 <b>실행</b> 버튼으로 결과를 확인하고, SQL 을 직접 고쳐서 다시 실행해 봅니다.</li>
+                <li><a th:href="@{/quiz}">퀴즈</a>에서 SQL 의 결과를 맞혀 이해도를 점검합니다.</li>
+                <li><a th:href="@{/playground}">SQL 실습장</a>에서 EMP / DEPT 테이블로 자유롭게 연습합니다 (실행계획·AUTOTRACE 포함).</li>
+                <li><a th:href="@{/plsql}">PL/SQL 학습</a>으로 프로시저·함수·커서·트리거를 읽고 <a th:href="@{/plsql/quiz}">퀴즈</a>로 확인한 뒤,
+                    <a th:href="@{/plsql-lab}">PL/SQL 실습장</a>에서 직접 만들어 실행합니다 (Oracle 연결 시).</li>
+            </ol>
+        </section>
+    </main>
+</div>
+</body>
+</html>

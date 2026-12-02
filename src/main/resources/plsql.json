@@ -1,0 +1,614 @@
+[
+  {
+    "id": "plsql_block",
+    "category": "기본 구조",
+    "title": "익명 블록과 DBMS_OUTPUT",
+    "summary": "PL/SQL 의 기본 단위인 블록(DECLARE – BEGIN – EXCEPTION – END)과 화면 출력 방법입니다.",
+    "code": "DECLARE\n  v_msg VARCHAR2(50) := 'Hello, PL/SQL';\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v_msg);\n  DBMS_OUTPUT.PUT_LINE('날짜: ' || TO_CHAR(DATE '2024-05-06', 'YYYY-MM-DD'));\nEND;\n/\n",
+    "output": "Hello, PL/SQL\n날짜: 2024-05-06",
+    "notes": "DECLARE(선언)와 EXCEPTION(예외 처리)은 생략할 수 있지만 BEGIN ~ END 는 필수입니다. 블록 끝의 세미콜론(;)과, 실행을 지시하는 / 를 구분하세요. SQL*Plus/SQL Developer 에서는 SET SERVEROUTPUT ON 을 해야 PUT_LINE 결과가 보이며, 이 앱의 실습장은 자동으로 보여 줍니다.",
+    "usesEmp": false,
+    "quiz": [
+      {
+        "q": "익명 블록에서 생략할 수 없는 부분은?",
+        "choices": [
+          "DECLARE",
+          "BEGIN ~ END",
+          "EXCEPTION",
+          "DECLARE 와 EXCEPTION 모두"
+        ],
+        "answer": 1,
+        "explain": "실행할 문장이 들어가는 BEGIN ~ END 만 필수입니다. DECLARE 와 EXCEPTION 은 필요할 때만 씁니다."
+      },
+      {
+        "q": "SQL*Plus 에서 DBMS_OUTPUT.PUT_LINE 결과를 화면에 보려면?",
+        "choices": [
+          "COMMIT",
+          "SET SERVEROUTPUT ON",
+          "SET AUTOCOMMIT ON",
+          "EXEC DBMS_OUTPUT.SHOW"
+        ],
+        "answer": 1,
+        "explain": "서버 출력 버퍼를 화면으로 내보내도록 SET SERVEROUTPUT ON 을 설정해야 합니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_vars",
+    "category": "기본 구조",
+    "title": "변수 · 상수 · %TYPE · %ROWTYPE",
+    "summary": "변수 선언, 상수, 컬럼/행에 맞춰 타입을 자동으로 정하는 %TYPE, %ROWTYPE 입니다.",
+    "code": "DECLARE\n  c_rate CONSTANT NUMBER := 0.1;\n  v_sal  plab_emp.sal%TYPE;\n  v_row  plab_emp%ROWTYPE;\nBEGIN\n  SELECT * INTO v_row FROM plab_emp WHERE empno = 7369;\n  v_sal := v_row.sal * (1 + c_rate);\n  DBMS_OUTPUT.PUT_LINE(v_row.ename || ' ' || v_row.sal || ' -> ' || v_sal);\nEND;\n/\n",
+    "output": "SMITH 800 -> 880",
+    "notes": "%TYPE 은 컬럼 하나, %ROWTYPE 은 행 전체의 타입을 따라갑니다. 테이블의 컬럼 길이/타입이 바뀌어도 코드를 고칠 필요가 없어 유지보수에 유리합니다. 대입 연산자는 := 이고 비교는 = 입니다. CONSTANT 는 선언 때 값을 주어야 하며 이후 바꿀 수 없습니다(PLS-00363).",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "%TYPE 을 쓰는 가장 큰 이유는?",
+        "choices": [
+          "실행 속도가 빨라진다",
+          "컬럼의 타입/길이가 바뀌어도 변수 선언을 고치지 않아도 된다",
+          "NULL 이 저장되지 않는다",
+          "인덱스를 탄다"
+        ],
+        "answer": 1,
+        "explain": "변수가 컬럼의 정의를 그대로 따르므로 컬럼 변경에 자동으로 맞춰집니다."
+      },
+      {
+        "q": "PL/SQL 에서 변수에 값을 대입하는 연산자는?",
+        "choices": [
+          "=",
+          "==",
+          ":=",
+          "<-"
+        ],
+        "answer": 2,
+        "explain": ":= 가 대입, = 는 비교입니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_select_into",
+    "category": "기본 구조",
+    "title": "SELECT INTO 와 예외",
+    "summary": "쿼리 결과를 변수에 담는 SELECT INTO 는 정확히 1행이어야 합니다. 0행/2행 이상이면 예외가 발생합니다.",
+    "code": "DECLARE\n  v_name plab_emp.ename%TYPE;\nBEGIN\n  SELECT ename INTO v_name FROM plab_emp WHERE empno = 9999;\n  DBMS_OUTPUT.PUT_LINE(v_name);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('해당 사원이 없습니다');\n  WHEN TOO_MANY_ROWS THEN\n    DBMS_OUTPUT.PUT_LINE('결과가 여러 행입니다');\nEND;\n/\n",
+    "output": "해당 사원이 없습니다",
+    "notes": "0행이면 NO_DATA_FOUND, 2행 이상이면 TOO_MANY_ROWS 입니다. 여러 행이 올 수 있으면 커서나 BULK COLLECT 를 쓰세요. 집계 함수만 있는 쿼리(SELECT MAX(sal) INTO ...)는 조건에 맞는 행이 없어도 NULL 한 행을 돌려주므로 NO_DATA_FOUND 가 발생하지 않습니다.",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "SELECT ename INTO v_name FROM emp WHERE empno = 9999 (없는 사번)에서 발생하는 예외는?",
+        "choices": [
+          "TOO_MANY_ROWS",
+          "NO_DATA_FOUND",
+          "VALUE_ERROR",
+          "ZERO_DIVIDE"
+        ],
+        "answer": 1,
+        "explain": "조건에 맞는 행이 0건이면 NO_DATA_FOUND 입니다."
+      },
+      {
+        "q": "SELECT MAX(sal) INTO v FROM emp WHERE empno = 9999 를 실행하면?",
+        "choices": [
+          "NO_DATA_FOUND",
+          "TOO_MANY_ROWS",
+          "v 가 NULL 이 되고 예외는 없다",
+          "컴파일 오류"
+        ],
+        "answer": 2,
+        "explain": "집계 함수는 항상 1행(값은 NULL)을 돌려주므로 예외가 나지 않고 v 는 NULL 입니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_if_case",
+    "category": "제어문",
+    "title": "IF / CASE",
+    "summary": "조건 분기 IF ~ ELSIF ~ ELSE 와, 값을 돌려주는 CASE 식입니다.",
+    "code": "DECLARE\n  v_sal   NUMBER := 2000;\n  v_grade VARCHAR2(10);\nBEGIN\n  IF v_sal >= 3000 THEN\n    v_grade := 'A';\n  ELSIF v_sal >= 2000 THEN\n    v_grade := 'B';\n  ELSE\n    v_grade := 'C';\n  END IF;\n  DBMS_OUTPUT.PUT_LINE('IF  : ' || v_grade);\n\n  v_grade := CASE WHEN v_sal >= 3000 THEN 'A'\n                  WHEN v_sal >= 2000 THEN 'B'\n                  ELSE 'C' END;\n  DBMS_OUTPUT.PUT_LINE('CASE: ' || v_grade);\nEND;\n/\n",
+    "output": "IF  : B\nCASE: B",
+    "notes": "else-if 는 ELSEIF 가 아니라 ELSIF 입니다. 조건이 NULL 이면 거짓으로 취급되어 ELSE 쪽으로 갑니다 (NULL = NULL 도 참이 아님). 검사 대상이 NULL 인지는 IS NULL 로 확인하세요.",
+    "usesEmp": false,
+    "quiz": [
+      {
+        "q": "else-if 를 PL/SQL 에서 쓰는 철자는?",
+        "choices": [
+          "ELSE IF",
+          "ELSEIF",
+          "ELSIF",
+          "ELIF"
+        ],
+        "answer": 2,
+        "explain": "PL/SQL 은 ELSIF 입니다 (ELSE IF 는 중첩 IF 가 되어 END IF 가 하나 더 필요합니다)."
+      },
+      {
+        "q": "v NUMBER := NULL; 일 때 IF v = NULL THEN 'Y' ELSE 'N' END IF; 결과는?",
+        "choices": [
+          "Y",
+          "N",
+          "오류",
+          "NULL"
+        ],
+        "answer": 1,
+        "explain": "NULL 과의 = 비교는 참이 아니므로 ELSE 가 실행됩니다. IS NULL 을 써야 합니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_loops",
+    "category": "제어문",
+    "title": "LOOP / WHILE / FOR",
+    "summary": "반복문 세 가지와 EXIT, CONTINUE 입니다.",
+    "code": "DECLARE\n  v_sum NUMBER := 0;\nBEGIN\n  FOR i IN 1..10 LOOP\n    CONTINUE WHEN MOD(i, 2) = 0;\n    v_sum := v_sum + i;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('홀수 합 = ' || v_sum);\n\n  FOR i IN REVERSE 1..3 LOOP\n    DBMS_OUTPUT.PUT_LINE('카운트다운 ' || i);\n  END LOOP;\nEND;\n/\n",
+    "output": "홀수 합 = 25\n카운트다운 3\n카운트다운 2\n카운트다운 1",
+    "notes": "FOR 의 루프 변수는 자동 선언되고 루프 안에서 값을 바꿀 수 없습니다. 범위의 시작이 끝보다 크면(1..0) 한 번도 실행되지 않습니다. 끝나는 시점이 불확실하면 LOOP ~ EXIT WHEN, 조건 먼저 검사하면 WHILE 을 씁니다.",
+    "usesEmp": false,
+    "quiz": [
+      {
+        "q": "FOR i IN 1..0 LOOP ... END LOOP; 의 실행 횟수는?",
+        "choices": [
+          "1 번",
+          "0 번",
+          "무한 반복",
+          "오류"
+        ],
+        "answer": 1,
+        "explain": "시작값이 끝값보다 크면 본문이 한 번도 실행되지 않습니다."
+      },
+      {
+        "q": "루프의 나머지 부분을 건너뛰고 다음 반복으로 가는 문장은?",
+        "choices": [
+          "EXIT",
+          "BREAK",
+          "CONTINUE",
+          "NEXT"
+        ],
+        "answer": 2,
+        "explain": "CONTINUE (또는 CONTINUE WHEN 조건) 입니다. EXIT 는 루프를 완전히 빠져나갑니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_cursor_explicit",
+    "category": "커서",
+    "title": "명시적 커서",
+    "summary": "OPEN – FETCH – CLOSE 를 직접 제어해 여러 행을 한 행씩 처리합니다.",
+    "code": "DECLARE\n  CURSOR c_emp IS\n    SELECT ename, sal FROM plab_emp WHERE deptno = 10 ORDER BY sal DESC;\n  v_name plab_emp.ename%TYPE;\n  v_sal  plab_emp.sal%TYPE;\nBEGIN\n  OPEN c_emp;\n  LOOP\n    FETCH c_emp INTO v_name, v_sal;\n    EXIT WHEN c_emp%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(v_name || ': ' || v_sal);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('처리 행 수 = ' || c_emp%ROWCOUNT);\n  CLOSE c_emp;\nEND;\n/\n",
+    "output": "KING: 5000\nCLARK: 2450\nMILLER: 1300\n처리 행 수 = 3",
+    "notes": "커서 속성: %FOUND, %NOTFOUND, %ROWCOUNT(지금까지 가져온 행 수), %ISOPEN. EXIT WHEN %NOTFOUND 는 반드시 FETCH 바로 다음에 두어야 마지막 행 뒤에 한 번 더 처리하는 실수를 막습니다. 열었으면 반드시 CLOSE 하세요 (열린 커서 수 제한 ORA-01000).",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "EXIT WHEN c%NOTFOUND; 는 어디에 두어야 하나?",
+        "choices": [
+          "OPEN 바로 앞",
+          "FETCH 바로 다음",
+          "CLOSE 바로 뒤",
+          "루프 맨 앞"
+        ],
+        "answer": 1,
+        "explain": "FETCH 직후에 검사해야 더 가져올 행이 없을 때 즉시 빠져나옵니다."
+      },
+      {
+        "q": "커서 속성 %ROWCOUNT 의 의미는?",
+        "choices": [
+          "전체 결과 행 수",
+          "지금까지 FETCH 한 행 수",
+          "커서가 열려 있는지",
+          "마지막 행인지"
+        ],
+        "answer": 1,
+        "explain": "FETCH 할 때마다 늘어나는 누적 건수이며, 전체 건수는 모두 읽은 뒤에야 알 수 있습니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_cursor_for",
+    "category": "커서",
+    "title": "커서 FOR 루프와 SQL%ROWCOUNT",
+    "summary": "FOR 루프가 OPEN/FETCH/CLOSE 를 자동으로 해 주는 가장 간단한 방식과, DML 의 영향 행 수를 보는 암시적 커서 속성입니다.",
+    "code": "BEGIN\n  FOR r IN (SELECT ename, sal FROM plab_emp WHERE deptno = 20 ORDER BY sal DESC, ename) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.ename || ' ' || r.sal);\n  END LOOP;\n\n  UPDATE plab_emp SET sal = sal + 100 WHERE deptno = 20;\n  DBMS_OUTPUT.PUT_LINE('수정된 행 = ' || SQL%ROWCOUNT);\n  ROLLBACK;\nEND;\n/\n",
+    "output": "FORD 3000\nSCOTT 3000\nJONES 2975\nADAMS 1100\nSMITH 800\n수정된 행 = 5",
+    "notes": "커서 FOR 루프는 레코드 변수(r)를 자동 선언하고 루프가 끝나면 커서를 자동으로 닫습니다. 직접 쓰는 SQL 문(INSERT/UPDATE/DELETE/SELECT INTO)은 이름 없는 암시적 커서(SQL)를 쓰며 SQL%ROWCOUNT 로 처리 건수를 확인합니다.",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "커서 FOR 루프의 장점이 아닌 것은?",
+        "choices": [
+          "커서 자동 OPEN",
+          "커서 자동 CLOSE",
+          "레코드 변수 자동 선언",
+          "트랜잭션 자동 COMMIT"
+        ],
+        "answer": 3,
+        "explain": "FOR 루프는 커서만 관리하며 COMMIT 은 하지 않습니다."
+      },
+      {
+        "q": "UPDATE 직후 몇 행이 수정되었는지 알려 주는 것은?",
+        "choices": [
+          "SQL%FOUND",
+          "SQL%ROWCOUNT",
+          "SQL%ISOPEN",
+          "SQLCODE"
+        ],
+        "answer": 1,
+        "explain": "SQL%ROWCOUNT 는 직전 DML 이 처리한 행 수입니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_bulk",
+    "category": "커서",
+    "title": "BULK COLLECT / FORALL",
+    "summary": "SQL 과 PL/SQL 엔진을 오가는 횟수(컨텍스트 스위치)를 줄여 대량 처리 속도를 높이는 방법입니다.",
+    "code": "DECLARE\n  TYPE t_names IS TABLE OF plab_emp.ename%TYPE;\n  v_names t_names;\nBEGIN\n  SELECT ename BULK COLLECT INTO v_names\n    FROM plab_emp WHERE deptno = 10 ORDER BY ename;\n  DBMS_OUTPUT.PUT_LINE('조회 = ' || v_names.COUNT);\n\n  FORALL i IN 1..v_names.COUNT\n    UPDATE plab_emp SET comm = 100 WHERE ename = v_names(i);\n  DBMS_OUTPUT.PUT_LINE('수정 = ' || SQL%ROWCOUNT);\n  ROLLBACK;\nEND;\n/\n",
+    "output": "조회 = 3\n수정 = 3",
+    "notes": "행마다 SQL 을 실행하는 루프(예: 루프 안 UPDATE)는 건마다 컨텍스트 스위치가 일어나 느립니다. BULK COLLECT 는 한 번에 컬렉션으로 읽고, FORALL 은 DML 을 한 번에 보냅니다. 수백만 건이면 BULK COLLECT ... LIMIT 1000 처럼 나눠서 읽어 메모리를 보호하세요. FORALL 은 루프문이 아니라 하나의 DML 문입니다.",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "BULK COLLECT / FORALL 이 빠른 이유는?",
+        "choices": [
+          "인덱스를 자동 생성해서",
+          "SQL 엔진과 PL/SQL 엔진 사이의 전환 횟수를 줄여서",
+          "트랜잭션을 안 써서",
+          "정렬을 생략해서"
+        ],
+        "answer": 1,
+        "explain": "건건이 오가던 컨텍스트 스위치를 묶어서 한 번에 처리하기 때문입니다."
+      },
+      {
+        "q": "FORALL 에 대한 설명으로 맞는 것은?",
+        "choices": [
+          "FOR 처럼 본문에 여러 문장을 쓸 수 있다",
+          "하나의 DML 문만 쓸 수 있다",
+          "SELECT 에도 쓴다",
+          "컬렉션 없이 쓴다"
+        ],
+        "answer": 1,
+        "explain": "FORALL 은 하나의 INSERT/UPDATE/DELETE 문을 컬렉션 요소 수만큼 한꺼번에 보냅니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_procedure",
+    "category": "서브프로그램",
+    "title": "저장 프로시저 (IN / OUT)",
+    "summary": "이름을 붙여 DB 에 저장해 두고 반복 호출하는 프로그램 단위입니다. 값을 돌려주려면 OUT 매개변수를 씁니다.",
+    "code": "CREATE OR REPLACE PROCEDURE plab_raise_sal (\n  p_deptno IN  NUMBER,\n  p_rate   IN  NUMBER DEFAULT 0.1,\n  p_count  OUT NUMBER\n) AS\nBEGIN\n  UPDATE plab_emp SET sal = sal * (1 + p_rate) WHERE deptno = p_deptno;\n  p_count := SQL%ROWCOUNT;\nEND plab_raise_sal;\n/\nDECLARE\n  v_cnt NUMBER;\nBEGIN\n  plab_raise_sal(10, 0.1, v_cnt);\n  DBMS_OUTPUT.PUT_LINE('인상 대상 = ' || v_cnt);\n  ROLLBACK;\nEND;\n/\n",
+    "output": "인상 대상 = 3",
+    "notes": "매개변수 모드: IN(읽기 전용, 기본), OUT(값을 돌려줌), IN OUT(양방향). 프로시저는 RETURN 값이 없고 SQL 문장 안에서 호출할 수 없습니다. 컴파일 오류가 있어도 객체는 INVALID 상태로 만들어지므로 USER_ERRORS(실습장이 자동 표시)를 확인하세요. 인자 전달 방식: 위치(a, b), 이름(p_rate => 0.2).",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "프로시저에서 호출한 쪽으로 값을 돌려주려면?",
+        "choices": [
+          "RETURN 값",
+          "OUT 매개변수",
+          "IN 매개변수",
+          "GLOBAL 변수 선언"
+        ],
+        "answer": 1,
+        "explain": "OUT 또는 IN OUT 매개변수로 값을 돌려줍니다 (함수는 RETURN)."
+      },
+      {
+        "q": "프로시저를 SELECT 문 안에서 호출할 수 있는가?",
+        "choices": [
+          "가능하다",
+          "불가능하다 (블록/CALL 에서 호출)",
+          "INSERT 안에서만 가능",
+          "DUAL 과 함께일 때만 가능"
+        ],
+        "answer": 1,
+        "explain": "SQL 문장에서는 함수만 호출할 수 있습니다. 프로시저는 PL/SQL 블록이나 CALL/EXEC 로 호출합니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_function",
+    "category": "서브프로그램",
+    "title": "저장 함수 (SQL 에서 호출)",
+    "summary": "RETURN 값을 돌려주는 프로그램 단위로, 조건을 만족하면 SELECT 문 안에서 일반 함수처럼 쓸 수 있습니다.",
+    "code": "CREATE OR REPLACE FUNCTION plab_bonus (p_sal NUMBER, p_comm NUMBER)\nRETURN NUMBER DETERMINISTIC IS\nBEGIN\n  RETURN ROUND(p_sal * 0.1 + NVL(p_comm, 0));\nEND;\n/\nSELECT ename, sal, comm, plab_bonus(sal, comm) AS bonus\n  FROM plab_emp WHERE deptno = 30 ORDER BY ename\n/\n",
+    "output": "ENAME   SAL   COMM  BONUS\nALLEN   1600  300   460\nBLAKE   2850        285\nJAMES   950         95\nMARTIN  1250  1400  1525\nTURNER  1500  0     150\nWARD    1250  500   625",
+    "notes": "SELECT 안에서 호출되는 함수는 DML(INSERT/UPDATE/DELETE)이나 COMMIT 을 할 수 없습니다 (ORA-14551). 같은 입력에 항상 같은 결과면 DETERMINISTIC 으로 선언해 호출 횟수를 줄일 수 있습니다. 행마다 함수가 호출되므로 내부에서 다시 SQL 을 실행하면 느려질 수 있습니다 (조인이나 윈도우 함수로 대체 검토).",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "함수 본문에 반드시 있어야 하는 것은?",
+        "choices": [
+          "OUT 매개변수",
+          "RETURN 문",
+          "EXCEPTION 절",
+          "COMMIT"
+        ],
+        "answer": 1,
+        "explain": "함수는 RETURN 으로 값을 돌려주어야 합니다."
+      },
+      {
+        "q": "SELECT 문에서 호출하는 함수 안에서 UPDATE 를 실행하면?",
+        "choices": [
+          "정상 동작",
+          "ORA-14551 (질의 안에서 DML 불가) 오류",
+          "경고만 표시",
+          "자동 COMMIT"
+        ],
+        "answer": 1,
+        "explain": "질의에서 호출되는 함수는 데이터를 변경할 수 없습니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_collections",
+    "category": "서브프로그램",
+    "title": "컬렉션 (연관 배열)",
+    "summary": "키-값 형태로 값을 담는 연관 배열(INDEX BY)과 컬렉션 메서드(COUNT, FIRST, NEXT)입니다.",
+    "code": "DECLARE\n  TYPE t_sal IS TABLE OF NUMBER INDEX BY VARCHAR2(10);\n  v_sal t_sal;\n  v_key VARCHAR2(10);\nBEGIN\n  FOR r IN (SELECT ename, sal FROM plab_emp WHERE deptno = 10) LOOP\n    v_sal(r.ename) := r.sal;\n  END LOOP;\n\n  v_key := v_sal.FIRST;\n  WHILE v_key IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT_LINE(v_key || ' = ' || v_sal(v_key));\n    v_key := v_sal.NEXT(v_key);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('건수 = ' || v_sal.COUNT);\nEND;\n/\n",
+    "output": "CLARK = 2450\nKING = 5000\nMILLER = 1300\n건수 = 3",
+    "notes": "컬렉션 3종: 연관 배열(INDEX BY, 메모리 전용), 중첩 테이블(TABLE OF), VARRAY(최대 크기 고정). 연관 배열은 키 순서로 순회되며 DB 컬럼에 저장할 수 없습니다. 존재하지 않는 키를 읽으면 NO_DATA_FOUND 가 발생하므로 v.EXISTS(키) 로 먼저 확인하세요.",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "INDEX BY 연관 배열의 특징은?",
+        "choices": [
+          "테이블 컬럼으로 저장할 수 있다",
+          "PL/SQL 메모리에서만 쓰이며 키로 접근한다",
+          "크기가 고정이다",
+          "정렬이 불가능하다"
+        ],
+        "answer": 1,
+        "explain": "연관 배열은 PL/SQL 안에서만 존재하는 키-값 구조입니다."
+      },
+      {
+        "q": "연관 배열에서 없는 키를 읽으면?",
+        "choices": [
+          "NULL 을 돌려준다",
+          "NO_DATA_FOUND 예외",
+          "0 을 돌려준다",
+          "컴파일 오류"
+        ],
+        "answer": 1,
+        "explain": "없는 요소 접근은 NO_DATA_FOUND 입니다. EXISTS 로 먼저 확인하세요."
+      }
+    ]
+  },
+  {
+    "id": "plsql_exception",
+    "category": "예외 처리",
+    "title": "예외 처리 (EXCEPTION)",
+    "summary": "런타임 오류를 잡아 처리하는 EXCEPTION 절과 SQLCODE / SQLERRM 입니다.",
+    "code": "DECLARE\n  v_n NUMBER;\nBEGIN\n  v_n := 10 / 0;\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    DBMS_OUTPUT.PUT_LINE('0 으로 나눌 수 없습니다: ' || SQLCODE);\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('기타 오류: ' || SQLERRM);\nEND;\n/\n",
+    "output": "0 으로 나눌 수 없습니다: -1476",
+    "notes": "WHEN OTHERS 는 반드시 맨 마지막에 둡니다. 예외를 잡아서 아무 일도 하지 않으면(WHEN OTHERS THEN NULL) 오류가 사라져 원인을 찾기 어려워지므로 로그를 남기거나 다시 RAISE 하세요. DECLARE 섹션에서 발생한 예외는 같은 블록의 EXCEPTION 절에서 잡지 못합니다 (바깥 블록으로 전파).",
+    "usesEmp": false,
+    "quiz": [
+      {
+        "q": "WHEN OTHERS 절의 위치는?",
+        "choices": [
+          "맨 앞",
+          "맨 마지막",
+          "어디든 상관없다",
+          "DECLARE 안"
+        ],
+        "answer": 1,
+        "explain": "다른 예외 처리기보다 앞에 두면 뒤의 처리기는 도달 불가라 컴파일 오류가 납니다."
+      },
+      {
+        "q": "예외가 발생한 뒤 같은 블록에서 원래 위치로 돌아가 계속 실행되는가?",
+        "choices": [
+          "돌아가서 이어서 실행",
+          "돌아가지 않고 블록을 종료한다",
+          "COMMIT 후 이어서",
+          "다음 루프에서 재시도"
+        ],
+        "answer": 1,
+        "explain": "예외 처리기가 실행되면 해당 블록은 종료됩니다 (바깥 블록은 계속 실행)."
+      }
+    ]
+  },
+  {
+    "id": "plsql_user_exception",
+    "category": "예외 처리",
+    "title": "사용자 정의 예외 / RAISE_APPLICATION_ERROR",
+    "summary": "업무 규칙 위반을 예외로 던지고 잡는 방법입니다.",
+    "code": "DECLARE\n  e_low_sal EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_low_sal, -20001);\n  v_sal NUMBER := 500;\nBEGIN\n  IF v_sal < 800 THEN\n    RAISE_APPLICATION_ERROR(-20001, '급여는 800 이상이어야 합니다');\n  END IF;\nEXCEPTION\n  WHEN e_low_sal THEN\n    DBMS_OUTPUT.PUT_LINE('잡힘: ' || SQLERRM);\nEND;\n/\n",
+    "output": "잡힘: ORA-20001: 급여는 800 이상이어야 합니다",
+    "notes": "RAISE_APPLICATION_ERROR 의 오류 번호는 -20000 ~ -20999 만 쓸 수 있습니다. 호출한 응용 프로그램에서 ORA-20001 과 메시지를 받습니다. 이름 없는 예외에 이름을 붙이려면 PRAGMA EXCEPTION_INIT 을, 같은 블록에서 직접 던지려면 EXCEPTION 변수와 RAISE 를 씁니다.",
+    "usesEmp": false,
+    "quiz": [
+      {
+        "q": "RAISE_APPLICATION_ERROR 에 쓸 수 있는 오류 번호 범위는?",
+        "choices": [
+          "-1 ~ -999",
+          "-20000 ~ -20999",
+          "-30000 ~ -30999",
+          "어떤 번호든 가능"
+        ],
+        "answer": 1,
+        "explain": "사용자 정의 오류 범위는 -20000 ~ -20999 입니다."
+      },
+      {
+        "q": "이미 선언한 사용자 예외를 직접 발생시키는 문장은?",
+        "choices": [
+          "THROW e;",
+          "RAISE e;",
+          "EXCEPTION e;",
+          "SIGNAL e;"
+        ],
+        "answer": 1,
+        "explain": "RAISE 예외명; 입니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_trigger_row",
+    "category": "트리거",
+    "title": "행 트리거 (:NEW / :OLD) 와 감사 로그",
+    "summary": "행이 바뀔 때마다 자동으로 실행되는 프로그램으로, 변경 이력을 남기는 데 많이 씁니다.",
+    "code": "CREATE TABLE plab_audit (\n  log_time DATE, empno NUMBER, old_sal NUMBER, new_sal NUMBER\n)\n/\nCREATE OR REPLACE TRIGGER plab_trg_sal\nAFTER UPDATE OF sal ON plab_emp\nFOR EACH ROW\nWHEN (NEW.sal <> OLD.sal)\nBEGIN\n  INSERT INTO plab_audit VALUES (SYSDATE, :OLD.empno, :OLD.sal, :NEW.sal);\nEND;\n/\nUPDATE plab_emp SET sal = sal + 100 WHERE empno = 7369\n/\nSELECT empno, old_sal, new_sal FROM plab_audit\n/\n",
+    "output": "EMPNO  OLD_SAL  NEW_SAL\n7369   800      900",
+    "notes": ":OLD 는 변경 전, :NEW 는 변경 후 값입니다. INSERT 에는 :OLD 가 없고(NULL), DELETE 에는 :NEW 가 없습니다. WHEN 절 안에서는 콜론 없이 NEW / OLD 라고 씁니다. AFTER 트리거에서는 :NEW 를 바꿀 수 없고 BEFORE 트리거에서만 바꿀 수 있습니다. 트리거 안에서 COMMIT 은 쓸 수 없습니다.",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "DELETE 문에 의해 실행되는 행 트리거에서 값을 읽을 수 있는 것은?",
+        "choices": [
+          ":OLD",
+          ":NEW",
+          ":OLD 와 :NEW 모두",
+          "둘 다 없다"
+        ],
+        "answer": 0,
+        "explain": "삭제되는 행의 기존 값은 :OLD 로 읽고, :NEW 는 모두 NULL 입니다."
+      },
+      {
+        "q": "INSERT 되는 값을 저장 직전에 바꾸고 싶다면 어떤 트리거가 적합한가?",
+        "choices": [
+          "AFTER INSERT ... FOR EACH ROW",
+          "BEFORE INSERT ... FOR EACH ROW",
+          "AFTER INSERT (문장 트리거)",
+          "INSTEAD OF"
+        ],
+        "answer": 1,
+        "explain": "저장 전에 :NEW 값을 바꿀 수 있는 것은 BEFORE 행 트리거입니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_trigger_seq",
+    "category": "트리거",
+    "title": "BEFORE 트리거로 번호 자동 채우기",
+    "summary": "시퀀스와 BEFORE INSERT 트리거로 PK 값과 기본 날짜를 채우는 전통적인 패턴입니다.",
+    "code": "CREATE SEQUENCE plab_seq START WITH 8000\n/\nCREATE TABLE plab_member (\n  empno NUMBER, ename VARCHAR2(10), sal NUMBER, hiredate DATE\n)\n/\nCREATE OR REPLACE TRIGGER plab_trg_id\nBEFORE INSERT ON plab_member\nFOR EACH ROW\nWHEN (NEW.empno IS NULL)\nBEGIN\n  :NEW.empno    := plab_seq.NEXTVAL;\n  :NEW.hiredate := NVL(:NEW.hiredate, DATE '2024-01-01');\nEND;\n/\nINSERT INTO plab_member (ename, sal) VALUES ('NEWBIE', 1000)\n/\nSELECT empno, ename, TO_CHAR(hiredate, 'YYYY-MM-DD') AS hired FROM plab_member\n/\n",
+    "output": "EMPNO  ENAME   HIRED\n8000   NEWBIE  2024-01-01",
+    "notes": "12c 이상에서는 GENERATED ALWAYS AS IDENTITY 컬럼이나 DEFAULT seq.NEXTVAL 로 대체할 수 있어 새로 만드는 테이블에는 트리거 없이 처리하는 편이 좋습니다. 트리거는 보이지 않는 곳에서 실행되므로 남용하면 디버깅이 어려워집니다.",
+    "usesEmp": false,
+    "quiz": [
+      {
+        "q": "트리거 안에서 시퀀스 다음 값을 가져오는 표현은?",
+        "choices": [
+          "plab_seq.NEXTVAL",
+          "NEXT plab_seq",
+          "plab_seq.CURRVAL + 1",
+          "plab_seq()"
+        ],
+        "answer": 0,
+        "explain": "시퀀스.NEXTVAL 입니다 (11g 이전에는 SELECT ... INTO 가 필요했지만 지금은 대입문에서 직접 사용 가능)."
+      },
+      {
+        "q": "12c 이상에서 PK 번호를 자동 부여하는 트리거 없는 방법은?",
+        "choices": [
+          "ROWNUM 컬럼",
+          "GENERATED ... AS IDENTITY",
+          "AUTO_INCREMENT",
+          "SERIAL"
+        ],
+        "answer": 1,
+        "explain": "Oracle 12c 부터 IDENTITY 컬럼을 지원합니다 (AUTO_INCREMENT 는 MySQL)."
+      }
+    ]
+  },
+  {
+    "id": "plsql_package",
+    "category": "패키지·동적 SQL·트랜잭션",
+    "title": "패키지 (스펙 / 본문)",
+    "summary": "관련된 프로시저·함수·변수를 하나로 묶은 단위입니다. 공개 부분(스펙)과 구현(본문)으로 나뉩니다.",
+    "code": "CREATE OR REPLACE PACKAGE plab_pkg AS\n  c_rate CONSTANT NUMBER := 0.1;\n  FUNCTION  bonus (p_sal NUMBER) RETURN NUMBER;\n  PROCEDURE show_dept (p_deptno NUMBER);\nEND plab_pkg;\n/\nCREATE OR REPLACE PACKAGE BODY plab_pkg AS\n  FUNCTION bonus (p_sal NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN p_sal * c_rate;\n  END;\n\n  PROCEDURE show_dept (p_deptno NUMBER) IS\n  BEGIN\n    FOR r IN (SELECT ename, sal FROM plab_emp WHERE deptno = p_deptno ORDER BY ename) LOOP\n      DBMS_OUTPUT.PUT_LINE(r.ename || ' 보너스 ' || bonus(r.sal));\n    END LOOP;\n  END;\nEND plab_pkg;\n/\nBEGIN\n  plab_pkg.show_dept(10);\nEND;\n/\n",
+    "output": "CLARK 보너스 245\nKING 보너스 500\nMILLER 보너스 130",
+    "notes": "스펙에 선언한 것만 외부에서 호출할 수 있고, 본문에만 선언한 것은 private 입니다. 패키지 변수는 세션 동안 값이 유지됩니다. 패키지를 처음 호출할 때 통째로 메모리에 올라가므로 관련 기능을 묶으면 효율적이고, 본문만 바꿔 다시 컴파일하면 스펙에 의존하는 다른 객체는 무효화되지 않습니다.",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "패키지 안의 함수를 외부에서 호출하려면 어디에 선언해야 하나?",
+        "choices": [
+          "본문(BODY) 에만",
+          "스펙(SPEC) 에",
+          "DECLARE 블록에",
+          "둘 다 불필요"
+        ],
+        "answer": 1,
+        "explain": "스펙에 선언된 것이 공개 인터페이스입니다. 본문에만 있으면 private 입니다."
+      },
+      {
+        "q": "패키지 본문만 수정해서 재컴파일하면?",
+        "choices": [
+          "스펙에 의존하는 객체도 모두 무효화된다",
+          "스펙에 의존하는 객체는 영향받지 않는다",
+          "DB 가 재시작된다",
+          "불가능하다"
+        ],
+        "answer": 1,
+        "explain": "스펙이 그대로면 의존 객체는 무효화되지 않는 것이 패키지의 장점입니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_dynamic",
+    "category": "패키지·동적 SQL·트랜잭션",
+    "title": "동적 SQL (EXECUTE IMMEDIATE)",
+    "summary": "실행 시점에 SQL 문자열을 만들어 실행합니다. PL/SQL 안에서 DDL 을 실행할 때도 필요합니다.",
+    "code": "DECLARE\n  v_cnt NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM plab_emp WHERE deptno = :d'\n    INTO v_cnt USING 30;\n  DBMS_OUTPUT.PUT_LINE('30번 부서 인원 = ' || v_cnt);\n\n  EXECUTE IMMEDIATE 'CREATE TABLE plab_tmp (id NUMBER)';\n  EXECUTE IMMEDIATE 'DROP TABLE plab_tmp PURGE';\n  DBMS_OUTPUT.PUT_LINE('임시 테이블 생성/삭제 완료');\nEND;\n/\n",
+    "output": "30번 부서 인원 = 6\n임시 테이블 생성/삭제 완료",
+    "notes": "값은 문자열에 이어 붙이지 말고 바인드 변수(:d + USING)로 전달하세요. 파싱 재사용으로 성능이 좋아지고 SQL 인젝션도 막습니다. 테이블/컬럼 이름처럼 바인드할 수 없는 부분은 DBMS_ASSERT.ENQUOTE_NAME 등으로 검증해야 합니다. (이 앱의 실습장은 안전을 위해 문자열 리터럴로 직접 쓴 동적 SQL 만 허용합니다.)",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "PL/SQL 블록 안에서 CREATE TABLE 을 실행하려면?",
+        "choices": [
+          "그대로 쓴다",
+          "EXECUTE IMMEDIATE 를 사용한다",
+          "불가능하다",
+          "CALL 을 사용한다"
+        ],
+        "answer": 1,
+        "explain": "PL/SQL 은 DDL 을 직접 쓸 수 없고 동적 SQL(EXECUTE IMMEDIATE)로 실행합니다."
+      },
+      {
+        "q": "동적 SQL 에서 값은 어떻게 전달하는 것이 좋은가?",
+        "choices": [
+          "문자열 연결(||)",
+          "바인드 변수(:x 와 USING)",
+          "주석으로",
+          "컬럼 이름에 포함"
+        ],
+        "answer": 1,
+        "explain": "바인드 변수는 파싱을 재사용하고 SQL 인젝션을 방지합니다."
+      }
+    ]
+  },
+  {
+    "id": "plsql_transaction",
+    "category": "패키지·동적 SQL·트랜잭션",
+    "title": "트랜잭션 (COMMIT / ROLLBACK / SAVEPOINT)",
+    "summary": "변경을 확정하거나 되돌리는 단위와, 중간 지점으로만 되돌리는 SAVEPOINT 입니다.",
+    "code": "DECLARE\n  v10 NUMBER;\n  v20 NUMBER;\nBEGIN\n  UPDATE plab_emp SET sal = 0 WHERE deptno = 10;\n  SAVEPOINT sp1;\n  UPDATE plab_emp SET sal = 1 WHERE deptno = 20;\n  ROLLBACK TO sp1;\n\n  SELECT SUM(sal) INTO v10 FROM plab_emp WHERE deptno = 10;\n  SELECT SUM(sal) INTO v20 FROM plab_emp WHERE deptno = 20;\n  DBMS_OUTPUT.PUT_LINE('10번=' || v10 || ', 20번=' || v20);\n  ROLLBACK;\nEND;\n/\n",
+    "output": "10번=0, 20번=10875",
+    "notes": "ROLLBACK TO 세이브포인트는 그 이후의 변경만 취소하고 이전 변경은 유지하며 트랜잭션도 계속 열려 있습니다. DDL(CREATE/DROP/TRUNCATE 등)은 앞뒤로 자동 COMMIT 을 일으킵니다. 다른 세션에서는 COMMIT 되기 전의 변경이 보이지 않습니다 (읽기 일관성).",
+    "usesEmp": true,
+    "quiz": [
+      {
+        "q": "ROLLBACK TO sp1 의 효과는?",
+        "choices": [
+          "모든 변경 취소",
+          "sp1 이후의 변경만 취소",
+          "sp1 이전의 변경만 취소",
+          "COMMIT"
+        ],
+        "answer": 1,
+        "explain": "세이브포인트 이후의 변경만 취소하고, 이전 변경과 트랜잭션은 유지됩니다."
+      },
+      {
+        "q": "트랜잭션 도중 CREATE TABLE 같은 DDL 을 실행하면?",
+        "choices": [
+          "아무 영향 없다",
+          "그 전까지의 변경이 자동으로 COMMIT 된다",
+          "ROLLBACK 된다",
+          "오류가 난다"
+        ],
+        "answer": 1,
+        "explain": "Oracle 의 DDL 은 암시적 COMMIT 을 일으킵니다."
+      }
+    ]
+  }
+]

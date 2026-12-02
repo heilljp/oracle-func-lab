@@ -1,0 +1,12 @@
+# Oracle 없이 실행해 보는 데모 프로필:  --spring.profiles.active=h2
+# H2 의 Oracle 호환 모드이므로 일부 함수(NEXT_DAY, 일부 정규식 등)는 실제 Oracle 과 다를 수 있습니다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:lab;MODE=Oracle;DATABASE_TO_LOWER=false;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/sample-emp.sql

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('PL/SQL 학습')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <h1>🧩 PL/SQL 학습</h1>
+        <p class="lead">주제 <b th:text="${total}">0</b>개를 읽고(설명 + 코드 + 예상 출력), 퀴즈로 확인한 뒤,
+            <a th:href="@{/plsql-lab}">PL/SQL 실습장</a>에서 직접 실행해 보세요. 실습장은 <b>실제 Oracle 에 연결했을 때만</b> 실행됩니다.</p>
+        <div class="note">💡 학습 순서: 기본 구조 → 제어문 → 커서 → 서브프로그램 → 예외 처리 → 트리거 → 패키지·동적 SQL·트랜잭션</div>
+        <div class="cards">
+            <div class="card" th:each="entry : ${plmenu}">
+                <h3 th:text="${entry.key}">분류</h3>
+                <ul class="plist">
+                    <li th:each="t : ${entry.value}">
+                        <a th:href="@{/plsql/{id}(id=${t.id})}" th:text="${t.title}">주제</a>
+                        <div class="muted" th:text="${t.summary}"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="pager"><a class="btn" th:href="@{/plsql/quiz}">📝 PL/SQL 퀴즈 풀기</a></div>
+    </main>
+</div>
+</body>
+</html>

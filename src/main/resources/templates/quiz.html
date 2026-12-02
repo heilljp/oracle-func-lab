@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('퀴즈')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main id="quiz">
+        <h1>🎯 퀴즈</h1>
+        <p class="lead">아래 SQL 을 실행하면 어떤 값이 나올까요? 머릿속으로 계산해서 입력하세요. 정답은 실제 DB 실행 결과와 비교해 채점합니다.</p>
+
+        <div class="quizbar">
+            <label>범위
+                <select id="category">
+                    <option value="">전체</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                </select>
+            </label>
+            <span class="score">정답 <b id="right">0</b> / 시도 <b id="tried">0</b></span>
+        </div>
+
+        <div id="qbox" class="example" hidden>
+            <div class="ex-head">문제 — <a id="qfunc" href="#"></a></div>
+            <pre id="qsql" class="syntax"></pre>
+            <div class="answer">
+                <input id="answer" type="text" placeholder="결과값을 입력 (NULL 이면 비워 두세요)" autocomplete="off">
+                <button type="button" id="submit">채점</button>
+                <button type="button" id="skip" class="ghost">모르겠어요 (정답 보기)</button>
+            </div>
+            <div id="feedback"></div>
+            <div id="explain" class="explain" hidden>
+                <div class="exp-title">💡 해설</div>
+                <p id="exp-desc"></p>
+                <div class="exp-sub">함수 문법</div>
+                <pre id="exp-syntax" class="syntax"></pre>
+                <p id="exp-summary"></p>
+                <p id="exp-notes" class="note" hidden></p>
+                <a id="exp-link" class="btn ghostlink" href="#">이 함수 자세히 보기 →</a>
+            </div>
+            <div class="actions"><button type="button" id="next" hidden>다음 문제 →</button></div>
+        </div>
+        <button type="button" id="start" class="btn">문제 시작</button>
+    </main>
+</div>
+</body>
+</html>

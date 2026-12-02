@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('실행계획 분석기')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main id="planpage">
+        <h1>🔍 실행계획 분석기</h1>
+        <p class="lead">SQL 을 넣고 실행계획과 <b>튜닝 가이드(필요한 인덱스, 개선 포인트)</b>를 확인하세요. 힌트(<code>/*+ ... */</code>)도 그대로 쓸 수 있습니다.</p>
+        <div th:replace="~{fragments :: planhelp}"></div>
+        <div th:replace="~{fragments :: predhelp}"></div>
+
+        <div class="example">
+            <textarea id="plansql" class="sql big" spellcheck="false" rows="7">SELECT e.ename, e.sal, d.dname
+  FROM emp e JOIN dept d ON e.deptno = d.deptno
+ WHERE e.sal > 2000
+ ORDER BY e.sal DESC</textarea>
+            <div class="actions">
+                <button type="button" id="btn-est">📋 예상 실행계획 (실행 안 함)</button>
+                <button type="button" id="btn-act" class="alt">▶ 실제 실행계획 (실행 + 실제 수치)</button>
+                <button type="button" id="btn-advise" class="ghost">💡 튜닝 가이드만 (실행 안 함)</button>
+            </div>
+            <p class="note small-note">실제 실행계획은 SQL 을 한 번 실행합니다(SELECT 만 가능, 30초 제한).
+                Oracle 에서는 V$ 뷰 조회 권한이 필요합니다: <code>GRANT SELECT_CATALOG_ROLE TO sqlp;</code></p>
+            <div id="planout" class="out"></div>
+        </div>
+        <div class="example">
+            <h3>🔒 권한 점검</h3>
+            <p class="small-note">실제 실행계획과 튜닝 실습에 필요한 권한이 이 앱의 접속 계정에 적용되어 있는지 확인합니다.</p>
+            <div class="actions"><button type="button" id="btn-check" class="alt">권한 점검 실행</button></div>
+            <div id="checkout" class="out"></div>
+        </div>
+        <p class="note">💡 튜닝 연습용 대용량 데이터(20만 건)는 <a th:href="@{/tuning}">⚡ 튜닝 실습</a> 에서 준비한 뒤,
+            여기서 <code>T_ORDER</code>, <code>T_CUST</code> 테이블로 자유롭게 실험할 수 있습니다.</p>
+    </main>
+</div>
+</body>
+</html>

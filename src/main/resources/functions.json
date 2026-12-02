@@ -1,0 +1,2017 @@
+[
+  {
+    "id": "upper",
+    "category": "문자 함수",
+    "name": "UPPER",
+    "syntax": "UPPER(문자열)",
+    "summary": "문자열을 모두 대문자로 바꿉니다.",
+    "notes": "LOWER 와 짝으로 외우세요. 대소문자 구분 없는 검색: WHERE UPPER(컬럼) = UPPER('값')",
+    "examples": [
+      {
+        "sql": "SELECT UPPER('oracle function') FROM DUAL",
+        "desc": "소문자를 대문자로"
+      },
+      {
+        "sql": "SELECT UPPER(ename) AS name_up FROM emp WHERE empno = 7369",
+        "desc": "테이블 컬럼에 적용"
+      }
+    ]
+  },
+  {
+    "id": "lower",
+    "category": "문자 함수",
+    "name": "LOWER",
+    "syntax": "LOWER(문자열)",
+    "summary": "문자열을 모두 소문자로 바꿉니다.",
+    "notes": "",
+    "examples": [
+      {
+        "sql": "SELECT LOWER('HELLO Oracle') FROM DUAL",
+        "desc": "대문자를 소문자로"
+      },
+      {
+        "sql": "SELECT ename, LOWER(ename) AS lower_name FROM emp WHERE deptno = 10",
+        "desc": "10번 부서 사원 이름을 소문자로"
+      }
+    ]
+  },
+  {
+    "id": "initcap",
+    "category": "문자 함수",
+    "name": "INITCAP",
+    "syntax": "INITCAP(문자열)",
+    "summary": "각 단어의 첫 글자만 대문자, 나머지는 소문자로 바꿉니다.",
+    "notes": "공백, 쉼표 등 영숫자가 아닌 문자를 단어 구분자로 봅니다.",
+    "examples": [
+      {
+        "sql": "SELECT INITCAP('the soap') FROM DUAL",
+        "desc": "단어마다 첫 글자 대문자",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT INITCAP('JAMES BOND') FROM DUAL",
+        "desc": "대문자 입력도 정리됨",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "length",
+    "category": "문자 함수",
+    "name": "LENGTH",
+    "syntax": "LENGTH(문자열)",
+    "summary": "문자열의 글자 수를 돌려줍니다. (바이트 수는 LENGTHB)",
+    "notes": "한글도 1글자 = 1로 셉니다. NULL 이면 NULL 을 반환합니다.",
+    "examples": [
+      {
+        "sql": "SELECT LENGTH('Oracle') FROM DUAL",
+        "desc": "영문 글자 수"
+      },
+      {
+        "sql": "SELECT LENGTH('오라클 함수') FROM DUAL",
+        "desc": "한글/공백 포함 글자 수"
+      },
+      {
+        "sql": "SELECT ename, LENGTH(ename) AS len FROM emp WHERE LENGTH(ename) >= 6",
+        "desc": "이름이 6글자 이상인 사원"
+      }
+    ]
+  },
+  {
+    "id": "substr",
+    "category": "문자 함수",
+    "name": "SUBSTR",
+    "syntax": "SUBSTR(문자열, 시작위치 [, 길이])",
+    "summary": "문자열의 일부를 잘라냅니다. 위치는 1부터 시작하며, 음수면 뒤에서부터 셉니다.",
+    "notes": "길이를 생략하면 끝까지 자릅니다. Java 의 substring 과 달리 인덱스가 1부터입니다.",
+    "examples": [
+      {
+        "sql": "SELECT SUBSTR('ABCDEFG', 3, 2) FROM DUAL",
+        "desc": "3번째부터 2글자 → CD"
+      },
+      {
+        "sql": "SELECT SUBSTR('ABCDEFG', 4) FROM DUAL",
+        "desc": "4번째부터 끝까지"
+      },
+      {
+        "sql": "SELECT SUBSTR('ABCDEFG', -3, 2) FROM DUAL",
+        "desc": "뒤에서 3번째부터 2글자"
+      },
+      {
+        "sql": "SELECT SUBSTR('900101-1234567', 1, 6) FROM DUAL",
+        "desc": "주민번호 앞 6자리(생년월일) 추출"
+      }
+    ]
+  },
+  {
+    "id": "instr",
+    "category": "문자 함수",
+    "name": "INSTR",
+    "syntax": "INSTR(문자열, 찾을문자열 [, 시작위치 [, 몇번째]])",
+    "summary": "찾는 문자열이 처음(또는 n번째) 나오는 위치를 돌려줍니다. 없으면 0.",
+    "notes": "SUBSTR 와 조합해 구분자 앞뒤를 자를 때 자주 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT INSTR('HELLO WORLD', 'O') FROM DUAL",
+        "desc": "처음 나오는 O 의 위치 → 5"
+      },
+      {
+        "sql": "SELECT INSTR('HELLO WORLD', 'O', 6) FROM DUAL",
+        "desc": "6번째 글자부터 찾기 → 8"
+      },
+      {
+        "sql": "SELECT INSTR('HELLO WORLD', 'Z') FROM DUAL",
+        "desc": "없으면 0"
+      },
+      {
+        "sql": "SELECT SUBSTR('hong@gmail.com', 1, INSTR('hong@gmail.com', '@') - 1) FROM DUAL",
+        "desc": "이메일에서 아이디만 추출 (SUBSTR + INSTR)"
+      }
+    ]
+  },
+  {
+    "id": "lpad",
+    "category": "문자 함수",
+    "name": "LPAD",
+    "syntax": "LPAD(문자열, 전체길이 [, 채울문자])",
+    "summary": "왼쪽을 채울 문자로 채워 지정한 길이로 맞춥니다.",
+    "notes": "채울문자를 생략하면 공백. 전체길이보다 길면 잘립니다. 번호 앞에 0 붙이기에 유용합니다.",
+    "examples": [
+      {
+        "sql": "SELECT LPAD('7', 3, '0') FROM DUAL",
+        "desc": "7 → 007"
+      },
+      {
+        "sql": "SELECT LPAD('Oracle', 10, '*') FROM DUAL",
+        "desc": "왼쪽을 * 로 채우기"
+      },
+      {
+        "sql": "SELECT LPAD('Oracle', 3) FROM DUAL",
+        "desc": "길이보다 길면 잘림"
+      }
+    ]
+  },
+  {
+    "id": "rpad",
+    "category": "문자 함수",
+    "name": "RPAD",
+    "syntax": "RPAD(문자열, 전체길이 [, 채울문자])",
+    "summary": "오른쪽을 채울 문자로 채워 지정한 길이로 맞춥니다.",
+    "notes": "개인정보 마스킹에 자주 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT RPAD('Oracle', 10, '-') FROM DUAL",
+        "desc": "오른쪽을 - 로 채우기"
+      },
+      {
+        "sql": "SELECT RPAD(SUBSTR('900101-1234567', 1, 8), 14, '*') FROM DUAL",
+        "desc": "주민번호 뒷자리 마스킹"
+      }
+    ]
+  },
+  {
+    "id": "trim",
+    "category": "문자 함수",
+    "name": "TRIM",
+    "syntax": "TRIM([LEADING | TRAILING | BOTH] [제거할문자 FROM] 문자열)",
+    "summary": "문자열 양쪽(또는 한쪽)의 공백이나 지정한 한 글자를 제거합니다.",
+    "notes": "제거할 문자는 1글자만 가능합니다. 여러 글자를 한꺼번에 제거하려면 LTRIM/RTRIM 을 쓰세요.",
+    "examples": [
+      {
+        "sql": "SELECT '[' || TRIM('   hello   ') || ']' FROM DUAL",
+        "desc": "양쪽 공백 제거"
+      },
+      {
+        "sql": "SELECT TRIM('x' FROM 'xxHELLOxx') FROM DUAL",
+        "desc": "양쪽의 x 제거"
+      },
+      {
+        "sql": "SELECT TRIM(LEADING '0' FROM '000123') FROM DUAL",
+        "desc": "앞쪽의 0 만 제거"
+      }
+    ]
+  },
+  {
+    "id": "ltrim",
+    "category": "문자 함수",
+    "name": "LTRIM / RTRIM",
+    "syntax": "LTRIM(문자열 [, 제거할문자집합])  /  RTRIM(문자열 [, 제거할문자집합])",
+    "summary": "왼쪽(LTRIM) 또는 오른쪽(RTRIM)에서 지정한 문자 집합에 속하는 문자를 모두 제거합니다.",
+    "notes": "두 번째 인수는 '문자열'이 아니라 '문자 집합'입니다. 집합에 없는 글자가 나오면 멈춥니다.",
+    "examples": [
+      {
+        "sql": "SELECT LTRIM('   abc') FROM DUAL",
+        "desc": "왼쪽 공백 제거"
+      },
+      {
+        "sql": "SELECT LTRIM('123ABC123', '123') FROM DUAL",
+        "desc": "왼쪽에서 1,2,3 에 해당하는 글자 제거 → ABC123"
+      },
+      {
+        "sql": "SELECT RTRIM('123ABC123', '123') FROM DUAL",
+        "desc": "오른쪽에서 제거 → 123ABC"
+      }
+    ]
+  },
+  {
+    "id": "replace",
+    "category": "문자 함수",
+    "name": "REPLACE",
+    "syntax": "REPLACE(문자열, 찾을문자열 [, 바꿀문자열])",
+    "summary": "문자열에서 찾을 문자열을 모두 바꿀 문자열로 치환합니다. 바꿀 문자열을 생략하면 삭제.",
+    "notes": "",
+    "examples": [
+      {
+        "sql": "SELECT REPLACE('010-1234-5678', '-', '') FROM DUAL",
+        "desc": "하이픈 제거"
+      },
+      {
+        "sql": "SELECT REPLACE('JACK and JUE', 'J', 'BL') FROM DUAL",
+        "desc": "J 를 BL 로 모두 치환"
+      }
+    ]
+  },
+  {
+    "id": "translate",
+    "category": "문자 함수",
+    "name": "TRANSLATE",
+    "syntax": "TRANSLATE(문자열, 찾을문자들, 바꿀문자들)",
+    "summary": "글자 단위로 1:1 대응해 치환합니다. REPLACE 가 '단어'라면 TRANSLATE 는 '글자'입니다.",
+    "notes": "찾을문자들에는 있고 바꿀문자들에는 대응 글자가 없으면 그 글자는 삭제됩니다.",
+    "examples": [
+      {
+        "sql": "SELECT TRANSLATE('2KRW229', '0123456789', 'ABCDEFGHIJ') FROM DUAL",
+        "desc": "숫자를 알파벳으로 1:1 치환"
+      },
+      {
+        "sql": "SELECT TRANSLATE('a1b2c3', 'x0123456789', 'x') FROM DUAL",
+        "desc": "숫자만 모두 삭제 → abc"
+      }
+    ]
+  },
+  {
+    "id": "concat",
+    "category": "문자 함수",
+    "name": "CONCAT / ||",
+    "syntax": "CONCAT(문자열1, 문자열2)  또는  문자열1 || 문자열2",
+    "summary": "문자열을 이어 붙입니다. CONCAT 은 2개만 가능해서 보통 || 연산자를 씁니다.",
+    "notes": "Oracle 에서는 NULL 과 || 로 이어도 NULL 이 되지 않고 상대 문자열이 그대로 나옵니다.",
+    "examples": [
+      {
+        "sql": "SELECT CONCAT('Oracle', ' DB') FROM DUAL",
+        "desc": "CONCAT 으로 2개 연결"
+      },
+      {
+        "sql": "SELECT ename || ' 의 직업은 ' || job AS info FROM emp WHERE empno = 7788",
+        "desc": "|| 로 여러 개 연결"
+      }
+    ]
+  },
+  {
+    "id": "ascii",
+    "category": "문자 함수",
+    "name": "ASCII / CHR",
+    "syntax": "ASCII(문자)  /  CHR(숫자)",
+    "summary": "ASCII 는 문자의 코드값을, CHR 는 코드값에 해당하는 문자를 돌려줍니다.",
+    "notes": "줄바꿈은 CHR(10) 으로 만듭니다.",
+    "examples": [
+      {
+        "sql": "SELECT ASCII('A') FROM DUAL",
+        "desc": "A 의 코드값 → 65"
+      },
+      {
+        "sql": "SELECT CHR(97) FROM DUAL",
+        "desc": "97 번 문자 → a"
+      }
+    ]
+  },
+  {
+    "id": "regexp_replace",
+    "category": "문자 함수",
+    "name": "REGEXP_REPLACE",
+    "syntax": "REGEXP_REPLACE(문자열, 정규식 [, 바꿀문자열])",
+    "summary": "정규식에 맞는 부분을 치환합니다.",
+    "notes": "[0-9] 숫자, [^0-9] 숫자가 아닌 것, [[:alpha:]] 영문자, \\s 공백. 정규식 함수는 REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_LIKE, REGEXP_COUNT 도 있습니다.",
+    "examples": [
+      {
+        "sql": "SELECT REGEXP_REPLACE('tel: 010-1234-5678', '[^0-9]', '') FROM DUAL",
+        "desc": "숫자 외 모두 제거 → 01012345678"
+      },
+      {
+        "sql": "SELECT REGEXP_REPLACE('a   b    c', ' +', ' ') FROM DUAL",
+        "desc": "연속 공백을 하나로"
+      }
+    ]
+  },
+  {
+    "id": "regexp_substr",
+    "category": "문자 함수",
+    "name": "REGEXP_SUBSTR",
+    "syntax": "REGEXP_SUBSTR(문자열, 정규식 [, 시작위치 [, 몇번째]])",
+    "summary": "정규식에 맞는 부분 문자열을 뽑아냅니다.",
+    "notes": "구분자로 나눈 n번째 값을 꺼낼 때 유용합니다.",
+    "examples": [
+      {
+        "sql": "SELECT REGEXP_SUBSTR('abc123def456', '[0-9]+') FROM DUAL",
+        "desc": "처음 나오는 숫자 덩어리 → 123"
+      },
+      {
+        "sql": "SELECT REGEXP_SUBSTR('abc123def456', '[0-9]+', 1, 2) FROM DUAL",
+        "desc": "두 번째 숫자 덩어리 → 456"
+      },
+      {
+        "sql": "SELECT REGEXP_SUBSTR('사과,배,포도', '[^,]+', 1, 3) FROM DUAL",
+        "desc": "쉼표로 나눈 3번째 값 → 포도"
+      }
+    ]
+  },
+  {
+    "id": "regexp_like",
+    "category": "문자 함수",
+    "name": "REGEXP_LIKE",
+    "syntax": "REGEXP_LIKE(문자열, 패턴 [, 옵션])",
+    "summary": "정규식 패턴과 일치하는 행만 조건으로 걸러냅니다. WHERE 절에서만 쓰는 조건 함수입니다.",
+    "notes": "LIKE 로 표현하기 어려운 패턴(여러 시작 문자, 반복, 숫자 포함 등)에 씁니다. 옵션 'i' 는 대소문자 무시. ^ 시작, $ 끝, [] 문자 집합, | 또는, (.)\\1 같은 역참조도 가능합니다. 컬럼에 함수를 씌우므로 일반 인덱스는 타지 못합니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename FROM emp WHERE REGEXP_LIKE(ename, '^[A-C]') ORDER BY ename",
+        "desc": "이름이 A~C 로 시작하는 사원"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp WHERE REGEXP_LIKE(ename, '^[A-C]')",
+        "desc": "A~C 로 시작하는 사원 수"
+      },
+      {
+        "sql": "SELECT ename FROM emp WHERE REGEXP_LIKE(ename, '(.)\\1') ORDER BY ename",
+        "desc": "같은 글자가 연속되는 이름 (역참조)"
+      },
+      {
+        "sql": "SELECT ename FROM emp WHERE REGEXP_LIKE(ename, 'er$', 'i') ORDER BY ename",
+        "desc": "ER 로 끝나는 이름 (대소문자 무시)"
+      }
+    ]
+  },
+  {
+    "id": "regexp_instr",
+    "category": "문자 함수",
+    "name": "REGEXP_INSTR / REGEXP_COUNT",
+    "syntax": "REGEXP_INSTR(문자열, 패턴 [, 시작 [, 몇번째]])\nREGEXP_COUNT(문자열, 패턴)",
+    "summary": "패턴이 나타나는 위치(INSTR)와 횟수(COUNT)를 정규식으로 구합니다.",
+    "notes": "REGEXP_COUNT 는 11g 이상입니다. 단순 문자열이면 INSTR / LENGTH-REPLACE 조합보다 간단하고 정확합니다.",
+    "examples": [
+      {
+        "sql": "SELECT REGEXP_INSTR('abc123def456', '[0-9]+') FROM DUAL",
+        "desc": "처음 나오는 숫자 덩어리의 위치",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT REGEXP_INSTR('abc123def456', '[0-9]+', 1, 2) FROM DUAL",
+        "desc": "두 번째 숫자 덩어리의 위치",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT REGEXP_COUNT('a1b22c333', '[0-9]+') FROM DUAL",
+        "desc": "숫자 덩어리 개수",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT REGEXP_COUNT('banana', 'a') FROM DUAL",
+        "desc": "a 의 개수",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "soundex_lengthb",
+    "category": "문자 함수",
+    "name": "SOUNDEX / LENGTHB",
+    "syntax": "SOUNDEX(문자열)\nLENGTHB(문자열)",
+    "summary": "SOUNDEX 는 발음이 비슷한 영문 단어를 같은 코드로, LENGTHB 는 글자 수가 아닌 바이트 수를 돌려줍니다.",
+    "notes": "LENGTH 는 글자 수, LENGTHB 는 바이트 수입니다. 한글 한 글자는 AL32UTF8 에서 3바이트, KO16MSWIN949 에서 2바이트이므로 DB 문자셋에 따라 결과가 달라집니다. VARCHAR2(10 BYTE) 컬럼 길이 오류(ORA-12899)를 이해할 때 중요합니다.",
+    "examples": [
+      {
+        "sql": "SELECT SOUNDEX('Smith') FROM DUAL",
+        "desc": "발음 코드"
+      },
+      {
+        "sql": "SELECT ename FROM emp WHERE SOUNDEX(ename) = SOUNDEX('Smyth')",
+        "desc": "철자가 달라도 발음이 비슷한 이름 찾기"
+      },
+      {
+        "sql": "SELECT LENGTH('ABC') AS chars, LENGTHB('ABC') AS bytes FROM DUAL",
+        "desc": "영문은 글자 수 = 바이트 수",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT LENGTH('한글') AS chars FROM DUAL",
+        "desc": "글자 수 (바이트 수는 LENGTHB 로 직접 비교해 보세요)"
+      }
+    ]
+  },
+  {
+    "id": "round",
+    "category": "숫자 함수",
+    "name": "ROUND",
+    "syntax": "ROUND(숫자 [, 자릿수])",
+    "summary": "지정한 자릿수에서 반올림합니다. 자릿수가 음수면 정수부(10의 자리, 100의 자리…)에서 반올림합니다.",
+    "notes": "자릿수 생략 = 0 (소수 첫째 자리에서 반올림해 정수로).",
+    "examples": [
+      {
+        "sql": "SELECT ROUND(1234.5678) FROM DUAL",
+        "desc": "정수로 반올림 → 1235"
+      },
+      {
+        "sql": "SELECT ROUND(1234.5678, 2) FROM DUAL",
+        "desc": "소수 둘째 자리까지 → 1234.57"
+      },
+      {
+        "sql": "SELECT ROUND(1234.5678, -2) FROM DUAL",
+        "desc": "100 의 자리에서 반올림 → 1200"
+      },
+      {
+        "sql": "SELECT ROUND(AVG(sal), 1) FROM emp",
+        "desc": "평균 급여를 소수 첫째 자리까지"
+      }
+    ]
+  },
+  {
+    "id": "trunc_num",
+    "category": "숫자 함수",
+    "name": "TRUNC (숫자)",
+    "syntax": "TRUNC(숫자 [, 자릿수])",
+    "summary": "지정한 자릿수 아래를 버립니다(절사). ROUND 와 달리 올리지 않습니다.",
+    "notes": "TRUNC 는 날짜에도 쓰입니다 (날짜 함수 참고).",
+    "examples": [
+      {
+        "sql": "SELECT TRUNC(1234.5678) FROM DUAL",
+        "desc": "정수만 남김 → 1234"
+      },
+      {
+        "sql": "SELECT TRUNC(1234.5678, 2) FROM DUAL",
+        "desc": "소수 둘째 자리까지 → 1234.56"
+      },
+      {
+        "sql": "SELECT TRUNC(1234.5678, -2) FROM DUAL",
+        "desc": "100 단위 절사 → 1200"
+      }
+    ]
+  },
+  {
+    "id": "ceil_floor",
+    "category": "숫자 함수",
+    "name": "CEIL / FLOOR",
+    "syntax": "CEIL(숫자)  /  FLOOR(숫자)",
+    "summary": "CEIL 은 올림(같거나 큰 최소 정수), FLOOR 는 내림(같거나 작은 최대 정수).",
+    "notes": "음수에서 헷갈리기 쉽습니다. FLOOR(-3.2) = -4, TRUNC(-3.2) = -3.",
+    "examples": [
+      {
+        "sql": "SELECT CEIL(3.2) FROM DUAL",
+        "desc": "올림 → 4"
+      },
+      {
+        "sql": "SELECT FLOOR(3.8) FROM DUAL",
+        "desc": "내림 → 3"
+      },
+      {
+        "sql": "SELECT FLOOR(-3.2) FROM DUAL",
+        "desc": "음수 내림 → -4"
+      },
+      {
+        "sql": "SELECT CEIL(23 / 10) FROM DUAL",
+        "desc": "23명을 10명씩 → 필요한 조 수 3"
+      }
+    ]
+  },
+  {
+    "id": "mod",
+    "category": "숫자 함수",
+    "name": "MOD",
+    "syntax": "MOD(나눠지는수, 나누는수)",
+    "summary": "나눗셈의 나머지를 돌려줍니다.",
+    "notes": "짝수/홀수 판별: MOD(n, 2) = 0 이면 짝수.",
+    "examples": [
+      {
+        "sql": "SELECT MOD(10, 3) FROM DUAL",
+        "desc": "10 ÷ 3 의 나머지 → 1"
+      },
+      {
+        "sql": "SELECT ename, empno FROM emp WHERE MOD(empno, 2) = 0 AND deptno = 10",
+        "desc": "사원번호가 짝수인 10번 부서 사원"
+      }
+    ]
+  },
+  {
+    "id": "abs",
+    "category": "숫자 함수",
+    "name": "ABS / SIGN",
+    "syntax": "ABS(숫자)  /  SIGN(숫자)",
+    "summary": "ABS 는 절댓값, SIGN 은 부호(양수 1, 0 은 0, 음수 -1)를 돌려줍니다.",
+    "notes": "",
+    "examples": [
+      {
+        "sql": "SELECT ABS(-15) FROM DUAL",
+        "desc": "절댓값 → 15"
+      },
+      {
+        "sql": "SELECT SIGN(-15) FROM DUAL",
+        "desc": "음수 → -1"
+      },
+      {
+        "sql": "SELECT ename, ABS(sal - 2000) AS diff FROM emp WHERE deptno = 10",
+        "desc": "급여가 2000 에서 얼마나 떨어져 있는지"
+      }
+    ]
+  },
+  {
+    "id": "power",
+    "category": "숫자 함수",
+    "name": "POWER / SQRT",
+    "syntax": "POWER(밑, 지수)  /  SQRT(숫자)",
+    "summary": "POWER 는 거듭제곱, SQRT 는 제곱근입니다.",
+    "notes": "",
+    "examples": [
+      {
+        "sql": "SELECT POWER(2, 10) FROM DUAL",
+        "desc": "2 의 10 제곱 → 1024"
+      },
+      {
+        "sql": "SELECT SQRT(144) FROM DUAL",
+        "desc": "144 의 제곱근 → 12"
+      }
+    ]
+  },
+  {
+    "id": "round_neg",
+    "category": "숫자 함수",
+    "name": "ROUND / TRUNC (음수 자리)",
+    "syntax": "ROUND(숫자, -n)  TRUNC(숫자, -n)",
+    "summary": "두 번째 인자가 음수이면 소수점 왼쪽(일, 십, 백…의 자리)에서 반올림/버림합니다.",
+    "notes": "금액을 천 원/만 원 단위로 맞출 때 씁니다. ROUND(15555,-2)=15600, TRUNC(15555,-2)=15500.",
+    "examples": [
+      {
+        "sql": "SELECT ROUND(15555, -2) FROM DUAL",
+        "desc": "백의 자리로 반올림"
+      },
+      {
+        "sql": "SELECT TRUNC(15555, -2) FROM DUAL",
+        "desc": "백의 자리 미만 버림"
+      },
+      {
+        "sql": "SELECT ROUND(15555, -3) FROM DUAL",
+        "desc": "천의 자리로 반올림"
+      },
+      {
+        "sql": "SELECT ename, sal, TRUNC(sal, -3) AS sal_k FROM emp WHERE deptno = 10 ORDER BY ename",
+        "desc": "급여를 천 원 단위로 절사"
+      }
+    ]
+  },
+  {
+    "id": "remainder_bitand",
+    "category": "숫자 함수",
+    "name": "REMAINDER / BITAND",
+    "syntax": "REMAINDER(n, m)\nBITAND(a, b)",
+    "summary": "REMAINDER 는 가장 가까운 정수로 나눈 나머지(음수 가능), BITAND 는 비트 AND 입니다.",
+    "notes": "MOD(11,3)=2 는 11-3*FLOOR(11/3), REMAINDER(11,3)=-1 은 11-3*ROUND(11/3) 입니다. 음수 인자일 때 MOD 도 부호가 달라질 수 있으니 주의하세요. BITAND 는 권한 플래그 같은 비트 마스크 값을 검사할 때 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT MOD(11, 3) FROM DUAL",
+        "desc": "MOD: 몫을 내림해서 나머지"
+      },
+      {
+        "sql": "SELECT REMAINDER(11, 3) FROM DUAL",
+        "desc": "REMAINDER: 몫을 반올림해서 나머지",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT BITAND(6, 3) FROM DUAL",
+        "desc": "110 AND 011 = 010"
+      },
+      {
+        "sql": "SELECT MOD(-11, 3) AS m, MOD(11, -3) AS n FROM DUAL",
+        "desc": "음수 피제수/제수에서의 MOD"
+      }
+    ]
+  },
+  {
+    "id": "log_exp",
+    "category": "숫자 함수",
+    "name": "LOG / LN / EXP / WIDTH_BUCKET",
+    "syntax": "LOG(밑, 값)  LN(값)  EXP(값)\nWIDTH_BUCKET(값, 최소, 최대, 구간수)",
+    "summary": "로그/지수 계산과, 값을 균등 구간(히스토그램 버킷) 번호로 나누는 함수입니다.",
+    "notes": "WIDTH_BUCKET 은 범위 밖의 값을 0(미만) 또는 구간수+1(이상)로 돌려줍니다. 최대값과 같은 값은 마지막 구간+1 로 나오는 점에 주의하세요.",
+    "examples": [
+      {
+        "sql": "SELECT LOG(10, 1000) FROM DUAL",
+        "desc": "10 을 밑으로 하는 1000 의 로그"
+      },
+      {
+        "sql": "SELECT ROUND(LN(EXP(1)), 5) FROM DUAL",
+        "desc": "자연로그와 지수는 역함수"
+      },
+      {
+        "sql": "SELECT ename, sal, WIDTH_BUCKET(sal, 0, 5000, 5) AS bucket FROM emp ORDER BY sal, ename",
+        "desc": "급여를 0~5000 을 5구간으로 나눈 번호",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT WIDTH_BUCKET(800, 0, 5000, 5) FROM DUAL",
+        "desc": "800 은 1번 구간",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "sysdate",
+    "category": "날짜 함수",
+    "name": "SYSDATE",
+    "syntax": "SYSDATE",
+    "summary": "DB 서버의 현재 날짜와 시간(DATE 타입)입니다. 날짜에 숫자를 더하면 '일' 단위로 계산됩니다.",
+    "notes": "날짜 - 날짜 = 일수(소수 포함). 1시간 = 1/24 입니다.",
+    "examples": [
+      {
+        "sql": "SELECT SYSDATE FROM DUAL",
+        "desc": "현재 날짜/시간"
+      },
+      {
+        "sql": "SELECT SYSDATE + 7 AS next_week FROM DUAL",
+        "desc": "7일 뒤"
+      },
+      {
+        "sql": "SELECT TRUNC(SYSDATE) - TO_DATE('2026-01-01', 'YYYY-MM-DD') AS days FROM DUAL",
+        "desc": "올해 1월 1일부터 오늘까지 지난 일수"
+      }
+    ]
+  },
+  {
+    "id": "add_months",
+    "category": "날짜 함수",
+    "name": "ADD_MONTHS",
+    "syntax": "ADD_MONTHS(날짜, 개월수)",
+    "summary": "날짜에 개월 수를 더합니다(음수면 뺌). 말일이면 결과도 말일로 맞춥니다.",
+    "notes": "1년 = ADD_MONTHS(날짜, 12).",
+    "examples": [
+      {
+        "sql": "SELECT ADD_MONTHS(TO_DATE('2026-01-31', 'YYYY-MM-DD'), 1) FROM DUAL",
+        "desc": "1/31 + 1개월 → 2/28 (말일 보정)"
+      },
+      {
+        "sql": "SELECT ADD_MONTHS(TO_DATE('2026-03-15', 'YYYY-MM-DD'), -6) FROM DUAL",
+        "desc": "6개월 전"
+      },
+      {
+        "sql": "SELECT ename, hiredate, ADD_MONTHS(hiredate, 12 * 10) AS tenth_year FROM emp WHERE deptno = 10",
+        "desc": "입사 10주년 날짜"
+      }
+    ]
+  },
+  {
+    "id": "months_between",
+    "category": "날짜 함수",
+    "name": "MONTHS_BETWEEN",
+    "syntax": "MONTHS_BETWEEN(날짜1, 날짜2)",
+    "summary": "두 날짜 사이의 개월 수(소수 포함)를 돌려줍니다. 날짜1이 더 나중이면 양수.",
+    "notes": "정수 개월만 필요하면 TRUNC 와 함께 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT MONTHS_BETWEEN(TO_DATE('2026-06-15', 'YYYY-MM-DD'), TO_DATE('2026-01-15', 'YYYY-MM-DD')) FROM DUAL",
+        "desc": "5개월",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TRUNC(MONTHS_BETWEEN(TO_DATE('2026-12-31', 'YYYY-MM-DD'), hiredate) / 12) AS years FROM emp WHERE empno = 7369",
+        "desc": "SMITH 의 근속 연수(2026-12-31 기준)",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "last_day",
+    "category": "날짜 함수",
+    "name": "LAST_DAY",
+    "syntax": "LAST_DAY(날짜)",
+    "summary": "그 날짜가 속한 달의 마지막 날을 돌려줍니다.",
+    "notes": "월초 구하기: TRUNC(날짜, 'MM'). 월말까지 남은 일수: LAST_DAY(d) - d.",
+    "examples": [
+      {
+        "sql": "SELECT LAST_DAY(TO_DATE('2026-02-10', 'YYYY-MM-DD')) FROM DUAL",
+        "desc": "2월 말일 → 2026-02-28"
+      },
+      {
+        "sql": "SELECT LAST_DAY(TO_DATE('2028-02-10', 'YYYY-MM-DD')) FROM DUAL",
+        "desc": "윤년의 2월 말일 → 29일"
+      },
+      {
+        "sql": "SELECT TO_CHAR(LAST_DAY(TO_DATE('2026-02-10', 'YYYY-MM-DD')), 'DD') FROM DUAL",
+        "desc": "그 달이 며칠까지 있는지"
+      }
+    ]
+  },
+  {
+    "id": "next_day",
+    "category": "날짜 함수",
+    "name": "NEXT_DAY",
+    "syntax": "NEXT_DAY(날짜, 요일)",
+    "summary": "기준 날짜 다음에 처음 오는 지정 요일의 날짜를 돌려줍니다.",
+    "notes": "요일은 세션 언어에 따라 '월요일'/'MONDAY' 처럼 쓰거나, 숫자 1(일)~7(토)을 쓸 수 있습니다. 오류가 나면 NLS_DATE_LANGUAGE 를 확인하세요.",
+    "examples": [
+      {
+        "sql": "SELECT NEXT_DAY(TO_DATE('2026-03-04', 'YYYY-MM-DD'), 2) FROM DUAL",
+        "desc": "다음 월요일(2=월) → 2026-03-09",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT NEXT_DAY(TO_DATE('2026-03-04', 'YYYY-MM-DD'), 6) FROM DUAL",
+        "desc": "다음 금요일(6=금)",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "trunc_date",
+    "category": "날짜 함수",
+    "name": "TRUNC / ROUND (날짜)",
+    "syntax": "TRUNC(날짜 [, 형식])  /  ROUND(날짜 [, 형식])",
+    "summary": "날짜를 형식 단위로 절사(TRUNC)/반올림(ROUND)합니다. 형식 생략 시 '일' 단위(시간을 00:00:00 으로).",
+    "notes": "형식: 'YYYY'(연), 'MM'(월), 'DD'(일), 'HH24'(시), 'IW'(주). 하루 범위 조회: hiredate >= TRUNC(d) AND hiredate < TRUNC(d) + 1",
+    "examples": [
+      {
+        "sql": "SELECT TRUNC(TO_DATE('2026-05-17 14:35:50', 'YYYY-MM-DD HH24:MI:SS')) FROM DUAL",
+        "desc": "시간 제거 → 2026-05-17 00:00:00"
+      },
+      {
+        "sql": "SELECT TRUNC(TO_DATE('2026-05-17', 'YYYY-MM-DD'), 'MM') FROM DUAL",
+        "desc": "그 달 1일 → 2026-05-01",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TRUNC(TO_DATE('2026-05-17', 'YYYY-MM-DD'), 'YYYY') FROM DUAL",
+        "desc": "그 해 1월 1일",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT ROUND(TO_DATE('2026-05-17', 'YYYY-MM-DD'), 'MM') FROM DUAL",
+        "desc": "월 단위 반올림 (16일 이후면 다음 달 1일)",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "extract",
+    "category": "날짜 함수",
+    "name": "EXTRACT",
+    "syntax": "EXTRACT(YEAR | MONTH | DAY | HOUR | MINUTE | SECOND FROM 날짜)",
+    "summary": "날짜에서 연/월/일 등 한 부분을 숫자로 뽑아냅니다.",
+    "notes": "문자가 필요하면 TO_CHAR(날짜, 'YYYY') 도 가능합니다. EXTRACT 는 결과가 숫자(월이 05 가 아니라 5).",
+    "examples": [
+      {
+        "sql": "SELECT EXTRACT(YEAR FROM TO_DATE('2026-05-17', 'YYYY-MM-DD')) FROM DUAL",
+        "desc": "연도 → 2026"
+      },
+      {
+        "sql": "SELECT EXTRACT(MONTH FROM TO_DATE('2026-05-17', 'YYYY-MM-DD')) FROM DUAL",
+        "desc": "월 → 5"
+      },
+      {
+        "sql": "SELECT EXTRACT(YEAR FROM hiredate) AS yr, COUNT(*) AS cnt FROM emp GROUP BY EXTRACT(YEAR FROM hiredate) ORDER BY yr",
+        "desc": "입사 연도별 인원"
+      }
+    ]
+  },
+  {
+    "id": "date_arith",
+    "category": "날짜 함수",
+    "name": "날짜 연산 (일/시간 차이)",
+    "syntax": "날짜 - 날짜 = 일 수 (소수)\n날짜 + n = n일 후\n날짜 + n/24 = n시간 후",
+    "summary": "날짜끼리 빼면 일 수가 나오고, 소수 부분은 하루의 일부(시간)입니다.",
+    "notes": "시간 단위로 바꾸려면 *24, 분은 *24*60 을 곱합니다. 날짜에 시간이 들어 있으면 TRUNC 로 시간을 없애고 비교하는 습관을 들이세요.",
+    "examples": [
+      {
+        "sql": "SELECT TO_DATE('2024-03-10','YYYY-MM-DD') - TO_DATE('2024-03-01','YYYY-MM-DD') FROM DUAL",
+        "desc": "두 날짜 사이의 일 수"
+      },
+      {
+        "sql": "SELECT (TO_DATE('2024-01-01 18:00','YYYY-MM-DD HH24:MI') - TO_DATE('2024-01-01 09:30','YYYY-MM-DD HH24:MI')) * 24 AS hours FROM DUAL",
+        "desc": "근무 시간(시간 단위)"
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2024-01-01 09:00','YYYY-MM-DD HH24:MI') + 1.5/24, 'YYYY-MM-DD HH24:MI') FROM DUAL",
+        "desc": "1시간 30분 뒤"
+      },
+      {
+        "sql": "SELECT ename, TRUNC(MONTHS_BETWEEN(TO_DATE('2024-01-01','YYYY-MM-DD'), hiredate) / 12) AS years FROM emp WHERE deptno = 10 ORDER BY ename",
+        "desc": "근속 연수",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "interval_ts",
+    "category": "날짜 함수",
+    "name": "TIMESTAMP / INTERVAL",
+    "syntax": "SYSTIMESTAMP\nTO_TIMESTAMP(문자열, 포맷)\nNUMTODSINTERVAL(n, '단위')  NUMTOYMINTERVAL(n, '단위')\nDATE 'YYYY-MM-DD' + INTERVAL 'n' MONTH",
+    "summary": "초 미만(FF)까지 다루는 TIMESTAMP 와, 기간을 나타내는 INTERVAL 입니다.",
+    "notes": "INTERVAL '1' MONTH 를 1월 31일에 더하면 2월 31일이 없어서 오류(ORA-01839)가 납니다. 이런 경우는 ADD_MONTHS 를 쓰세요. NUMTODSINTERVAL 의 단위는 DAY/HOUR/MINUTE/SECOND, NUMTOYMINTERVAL 은 YEAR/MONTH 입니다.",
+    "examples": [
+      {
+        "sql": "SELECT SYSDATE, SYSTIMESTAMP FROM DUAL",
+        "desc": "DATE 와 TIMESTAMP 비교 (실행할 때마다 값이 바뀜)"
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_TIMESTAMP('2024-05-06 13:45:30.123','YYYY-MM-DD HH24:MI:SS.FF3'),'YYYY-MM-DD HH24:MI:SS.FF3') FROM DUAL",
+        "desc": "밀리초까지 변환"
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2024-01-01','YYYY-MM-DD') + NUMTODSINTERVAL(90,'MINUTE'), 'YYYY-MM-DD HH24:MI') FROM DUAL",
+        "desc": "90분 더하기",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TO_CHAR(DATE '2024-01-15' + INTERVAL '2' MONTH, 'YYYY-MM-DD') FROM DUAL",
+        "desc": "INTERVAL 로 2개월 더하기"
+      }
+    ]
+  },
+  {
+    "id": "to_char_date",
+    "category": "변환 함수",
+    "name": "TO_CHAR (날짜)",
+    "syntax": "TO_CHAR(날짜, '형식')",
+    "summary": "날짜를 원하는 형식의 문자열로 바꿉니다.",
+    "notes": "주요 형식: YYYY 연, MM 월, DD 일, HH24 시(24h), MI 분, SS 초, DY 요일 약자, DAY 요일, Q 분기, WW 주차. 요일 이름은 세션 언어에 따라 다르게 나옵니다.",
+    "examples": [
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2026-05-17 14:35:50', 'YYYY-MM-DD HH24:MI:SS'), 'YYYY/MM/DD') FROM DUAL",
+        "desc": "연/월/일"
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2026-05-17 14:35:50', 'YYYY-MM-DD HH24:MI:SS'), 'HH24:MI:SS') FROM DUAL",
+        "desc": "24시간제 시각"
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2026-05-17', 'YYYY-MM-DD'), 'YYYY\"년\" MM\"월\" DD\"일\"') FROM DUAL",
+        "desc": "한글을 섞으려면 큰따옴표로 감싸기"
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2026-05-17', 'YYYY-MM-DD'), 'Q') FROM DUAL",
+        "desc": "분기 → 2"
+      }
+    ]
+  },
+  {
+    "id": "to_char_num",
+    "category": "변환 함수",
+    "name": "TO_CHAR (숫자)",
+    "syntax": "TO_CHAR(숫자, '형식')",
+    "summary": "숫자를 천 단위 쉼표, 소수점 자릿수 등 서식을 적용한 문자열로 바꿉니다.",
+    "notes": "9 = 숫자 자리(없으면 공백), 0 = 숫자 자리(없으면 0 으로 채움), , = 천단위, . = 소수점, L = 통화기호. FM 을 앞에 붙이면 앞쪽 공백 제거.",
+    "examples": [
+      {
+        "sql": "SELECT TO_CHAR(1234567, '9,999,999') FROM DUAL",
+        "desc": "천 단위 쉼표 (앞에 공백이 붙을 수 있음)"
+      },
+      {
+        "sql": "SELECT TO_CHAR(1234567, 'FM9,999,999') FROM DUAL",
+        "desc": "FM 으로 앞 공백 제거 → 1,234,567"
+      },
+      {
+        "sql": "SELECT TO_CHAR(7, 'FM000') FROM DUAL",
+        "desc": "0 으로 채우기 → 007"
+      },
+      {
+        "sql": "SELECT TO_CHAR(1234.5, 'FM9,999.00') FROM DUAL",
+        "desc": "소수 둘째 자리 고정 → 1,234.50"
+      }
+    ]
+  },
+  {
+    "id": "to_date",
+    "category": "변환 함수",
+    "name": "TO_DATE",
+    "syntax": "TO_DATE('문자열', '형식')",
+    "summary": "문자열을 날짜(DATE)로 바꿉니다. 형식은 문자열과 정확히 대응되어야 합니다.",
+    "notes": "비교/연산 전에 문자열을 날짜로 바꿔 두는 습관이 안전합니다(암묵적 변환은 NLS 설정에 의존).",
+    "examples": [
+      {
+        "sql": "SELECT TO_DATE('2026-12-25', 'YYYY-MM-DD') FROM DUAL",
+        "desc": "날짜 만들기"
+      },
+      {
+        "sql": "SELECT TO_DATE('20261225 183000', 'YYYYMMDD HH24MISS') FROM DUAL",
+        "desc": "붙어 있는 숫자 문자열 변환"
+      },
+      {
+        "sql": "SELECT ename, hiredate FROM emp WHERE hiredate >= TO_DATE('1982-01-01', 'YYYY-MM-DD')",
+        "desc": "1982 년 이후 입사자"
+      }
+    ]
+  },
+  {
+    "id": "to_number",
+    "category": "변환 함수",
+    "name": "TO_NUMBER",
+    "syntax": "TO_NUMBER('문자열' [, '형식'])",
+    "summary": "숫자 모양의 문자열을 숫자로 바꿉니다.",
+    "notes": "쉼표가 들어 있으면 형식을 함께 지정해야 합니다.",
+    "examples": [
+      {
+        "sql": "SELECT TO_NUMBER('123') + 7 FROM DUAL",
+        "desc": "문자열 → 숫자 후 계산",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TO_NUMBER('1,234,567', '9,999,999') FROM DUAL",
+        "desc": "쉼표가 있는 문자열 변환",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "cast",
+    "category": "변환 함수",
+    "name": "CAST",
+    "syntax": "CAST(값 AS 데이터타입)",
+    "summary": "표준 SQL 방식의 형변환입니다. TO_CHAR/TO_DATE 처럼 서식은 지정할 수 없습니다.",
+    "notes": "서식이 필요하면 TO_* 함수, 단순 타입 변환이면 CAST.",
+    "examples": [
+      {
+        "sql": "SELECT CAST('123' AS NUMBER) + 1 FROM DUAL",
+        "desc": "문자 → 숫자"
+      },
+      {
+        "sql": "SELECT CAST(123.456 AS NUMBER(5,1)) FROM DUAL",
+        "desc": "정밀도 지정 → 123.5"
+      },
+      {
+        "sql": "SELECT CAST(2026 AS VARCHAR2(10)) || '년' FROM DUAL",
+        "desc": "숫자 → 문자"
+      }
+    ]
+  },
+  {
+    "id": "conv_error",
+    "category": "변환 함수",
+    "name": "VALIDATE_CONVERSION / DEFAULT ON CONVERSION ERROR",
+    "syntax": "VALIDATE_CONVERSION(값 AS 타입)\nTO_NUMBER(값 DEFAULT 기본값 ON CONVERSION ERROR)",
+    "summary": "변환이 가능한지 미리 검사하거나, 변환 오류 시 기본값을 대신 돌려줍니다 (12.2 이상).",
+    "notes": "지저분한 문자열 컬럼을 숫자/날짜로 바꿀 때 ORA-01722 같은 오류로 쿼리 전체가 중단되는 것을 막아 줍니다.",
+    "examples": [
+      {
+        "sql": "SELECT VALIDATE_CONVERSION('123' AS NUMBER) FROM DUAL",
+        "desc": "변환 가능하면 1",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT VALIDATE_CONVERSION('abc' AS NUMBER) FROM DUAL",
+        "desc": "변환 불가면 0",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TO_NUMBER('abc' DEFAULT -1 ON CONVERSION ERROR) FROM DUAL",
+        "desc": "오류 대신 -1",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TO_DATE('2024-13-45' DEFAULT '2000-01-01' ON CONVERSION ERROR, 'YYYY-MM-DD') FROM DUAL",
+        "desc": "잘못된 날짜는 기본 날짜로",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "nvl",
+    "category": "NULL 처리 함수",
+    "name": "NVL",
+    "syntax": "NVL(값, NULL 일 때 대신 쓸 값)",
+    "summary": "값이 NULL 이면 대체값을, 아니면 원래 값을 돌려줍니다.",
+    "notes": "NULL 이 섞인 계산은 결과가 NULL 이 되므로 NVL 로 먼저 0 으로 바꿔 줍니다. 두 인수는 같은 타입이어야 합니다.",
+    "examples": [
+      {
+        "sql": "SELECT NVL(NULL, 0) FROM DUAL",
+        "desc": "NULL → 0"
+      },
+      {
+        "sql": "SELECT ename, sal, comm, sal + comm AS wrong_total FROM emp WHERE deptno = 20",
+        "desc": "NVL 없이 더하면 NULL 이 전염됨"
+      },
+      {
+        "sql": "SELECT ename, sal, comm, sal + NVL(comm, 0) AS total FROM emp WHERE deptno = 20",
+        "desc": "NVL 로 보정한 연봉 합계"
+      }
+    ]
+  },
+  {
+    "id": "nvl2",
+    "category": "NULL 처리 함수",
+    "name": "NVL2",
+    "syntax": "NVL2(값, NULL 이 아닐 때 값, NULL 일 때 값)",
+    "summary": "값이 NULL 이 아니면 두 번째, NULL 이면 세 번째 인수를 돌려줍니다.",
+    "notes": "NVL 은 'NULL 일 때'만 지정, NVL2 는 양쪽을 모두 지정합니다.",
+    "examples": [
+      {
+        "sql": "SELECT NVL2(NULL, '있음', '없음') FROM DUAL",
+        "desc": "NULL → 없음"
+      },
+      {
+        "sql": "SELECT ename, NVL2(comm, '커미션 있음', '커미션 없음') AS has_comm FROM emp WHERE deptno = 30",
+        "desc": "커미션 유무 표시"
+      }
+    ]
+  },
+  {
+    "id": "nullif",
+    "category": "NULL 처리 함수",
+    "name": "NULLIF",
+    "syntax": "NULLIF(값1, 값2)",
+    "summary": "두 값이 같으면 NULL, 다르면 값1 을 돌려줍니다.",
+    "notes": "0 으로 나누기 방지: x / NULLIF(y, 0)",
+    "examples": [
+      {
+        "sql": "SELECT NULLIF(10, 10) FROM DUAL",
+        "desc": "같으면 NULL"
+      },
+      {
+        "sql": "SELECT NULLIF(10, 20) FROM DUAL",
+        "desc": "다르면 첫 값 그대로"
+      },
+      {
+        "sql": "SELECT 100 / NULLIF(0, 0) FROM DUAL",
+        "desc": "0 으로 나누기 오류 대신 NULL"
+      }
+    ]
+  },
+  {
+    "id": "coalesce",
+    "category": "NULL 처리 함수",
+    "name": "COALESCE",
+    "syntax": "COALESCE(값1, 값2, 값3, ...)",
+    "summary": "인수를 왼쪽부터 보며 처음으로 NULL 이 아닌 값을 돌려줍니다.",
+    "notes": "NVL 의 확장판(표준 SQL). 여러 후보 컬럼 중 있는 값을 쓸 때 편합니다.",
+    "examples": [
+      {
+        "sql": "SELECT COALESCE(NULL, NULL, 'C', 'D') FROM DUAL",
+        "desc": "처음 NULL 아닌 값 → C"
+      },
+      {
+        "sql": "SELECT ename, COALESCE(comm, sal, 0) AS pick FROM emp WHERE deptno = 20",
+        "desc": "커미션 → 급여 → 0 순서로 선택"
+      }
+    ]
+  },
+  {
+    "id": "nanvl_lnnvl",
+    "category": "NULL 처리 함수",
+    "name": "NANVL / LNNVL",
+    "syntax": "NANVL(n, 대체값)\nLNNVL(조건)",
+    "summary": "NANVL 은 NaN(숫자 아님)을 대체하고, LNNVL 은 조건이 거짓이거나 알 수 없음(NULL)일 때 참이 됩니다.",
+    "notes": "LNNVL 은 WHERE 절에서만 쓸 수 있고, NOT (조건) 과 달리 NULL 도 포함시킵니다. 예: WHERE LNNVL(comm > 0) → comm 이 0 이하이거나 NULL 인 행.",
+    "examples": [
+      {
+        "sql": "SELECT NANVL(TO_BINARY_FLOAT('NaN'), 0) FROM DUAL",
+        "desc": "NaN 을 0 으로",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp WHERE LNNVL(comm > 0)",
+        "desc": "커미션이 없거나 0 인 사원 수",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp WHERE NOT (comm > 0)",
+        "desc": "NOT 은 NULL 행을 빼 버립니다 (LNNVL 과 비교)"
+      }
+    ]
+  },
+  {
+    "id": "decode",
+    "category": "조건 함수",
+    "name": "DECODE",
+    "syntax": "DECODE(값, 비교1, 결과1, 비교2, 결과2, ..., 기본값)",
+    "summary": "값이 비교1 과 같으면 결과1, 비교2 와 같으면 결과2 … 아무것도 같지 않으면 기본값을 돌려줍니다.",
+    "notes": "Oracle 전용 함수(= 비교만 가능). 범위 조건은 CASE 를 쓰세요. DECODE 는 NULL = NULL 을 같다고 취급하는 특징이 있습니다.",
+    "examples": [
+      {
+        "sql": "SELECT DECODE(2, 1, '하나', 2, '둘', 3, '셋', '기타') FROM DUAL",
+        "desc": "2 → 둘"
+      },
+      {
+        "sql": "SELECT ename, job, DECODE(job, 'CLERK', '사무직', 'SALESMAN', '영업직', 'MANAGER', '관리직', '기타') AS job_kr FROM emp WHERE deptno = 30",
+        "desc": "직무를 한글로"
+      }
+    ]
+  },
+  {
+    "id": "case",
+    "category": "조건 함수",
+    "name": "CASE",
+    "syntax": "CASE WHEN 조건1 THEN 결과1 WHEN 조건2 THEN 결과2 ELSE 기본값 END",
+    "summary": "if ~ else if ~ else 와 같은 조건 분기입니다. 범위, AND/OR, 서로 다른 컬럼 조건도 가능합니다.",
+    "notes": "ELSE 를 생략하고 어떤 조건도 맞지 않으면 NULL. 표준 SQL 이라 다른 DB 에서도 동작합니다.",
+    "examples": [
+      {
+        "sql": "SELECT CASE WHEN 85 >= 90 THEN 'A' WHEN 85 >= 80 THEN 'B' WHEN 85 >= 70 THEN 'C' ELSE 'F' END FROM DUAL",
+        "desc": "점수 → 등급 → B"
+      },
+      {
+        "sql": "SELECT ename, sal, CASE WHEN sal >= 3000 THEN '상' WHEN sal >= 2000 THEN '중' ELSE '하' END AS grade FROM emp WHERE deptno IN (10, 20) ORDER BY sal DESC",
+        "desc": "급여 구간별 등급"
+      },
+      {
+        "sql": "SELECT SUM(CASE WHEN job = 'CLERK' THEN 1 ELSE 0 END) AS clerk_cnt, SUM(CASE WHEN job = 'SALESMAN' THEN 1 ELSE 0 END) AS sales_cnt FROM emp",
+        "desc": "CASE + SUM 으로 가로 집계(피벗)"
+      }
+    ]
+  },
+  {
+    "id": "greatest",
+    "category": "조건 함수",
+    "name": "GREATEST / LEAST",
+    "syntax": "GREATEST(값1, 값2, ...)  /  LEAST(값1, 값2, ...)",
+    "summary": "같은 행 안의 여러 값 중 가장 큰 값(GREATEST) / 가장 작은 값(LEAST)을 돌려줍니다.",
+    "notes": "MAX/MIN 은 '여러 행'에 대한 집계, GREATEST/LEAST 는 '한 행의 여러 값' 비교입니다. 인수 중 하나라도 NULL 이면 결과는 NULL.",
+    "examples": [
+      {
+        "sql": "SELECT GREATEST(3, 9, 5) FROM DUAL",
+        "desc": "가장 큰 값 → 9"
+      },
+      {
+        "sql": "SELECT LEAST(3, 9, 5) FROM DUAL",
+        "desc": "가장 작은 값 → 3"
+      },
+      {
+        "sql": "SELECT GREATEST(sal, 1500) AS min_guaranteed FROM emp WHERE empno = 7369",
+        "desc": "최소 1500 보장"
+      }
+    ]
+  },
+  {
+    "id": "count",
+    "category": "집계 함수",
+    "name": "COUNT",
+    "syntax": "COUNT(*) | COUNT(컬럼) | COUNT(DISTINCT 컬럼)",
+    "summary": "행의 개수를 셉니다. COUNT(*) 는 모든 행, COUNT(컬럼) 은 NULL 이 아닌 행만 셉니다.",
+    "notes": "집계 함수는 NULL 을 무시합니다.",
+    "examples": [
+      {
+        "sql": "SELECT COUNT(*) FROM emp",
+        "desc": "전체 사원 수 → 14"
+      },
+      {
+        "sql": "SELECT COUNT(comm) FROM emp",
+        "desc": "커미션이 NULL 이 아닌 사원 수"
+      },
+      {
+        "sql": "SELECT COUNT(DISTINCT job) FROM emp",
+        "desc": "직무 종류 수"
+      }
+    ]
+  },
+  {
+    "id": "sum_avg",
+    "category": "집계 함수",
+    "name": "SUM / AVG",
+    "syntax": "SUM(컬럼)  /  AVG(컬럼)",
+    "summary": "합계와 평균입니다. NULL 은 제외하고 계산합니다.",
+    "notes": "AVG(comm) 은 NULL 인 행을 빼고 평균을 내므로 AVG(NVL(comm,0)) 과 값이 다릅니다.",
+    "examples": [
+      {
+        "sql": "SELECT SUM(sal) FROM emp",
+        "desc": "급여 총합"
+      },
+      {
+        "sql": "SELECT ROUND(AVG(sal), 2) FROM emp",
+        "desc": "급여 평균"
+      },
+      {
+        "sql": "SELECT AVG(comm) AS avg_without_null, AVG(NVL(comm, 0)) AS avg_with_zero FROM emp",
+        "desc": "NULL 을 무시 vs 0 으로 취급"
+      }
+    ]
+  },
+  {
+    "id": "max_min",
+    "category": "집계 함수",
+    "name": "MAX / MIN",
+    "syntax": "MAX(컬럼)  /  MIN(컬럼)",
+    "summary": "최댓값과 최솟값입니다. 숫자뿐 아니라 날짜, 문자에도 사용할 수 있습니다.",
+    "notes": "날짜의 MAX 는 가장 최근, MIN 은 가장 오래된 날짜.",
+    "examples": [
+      {
+        "sql": "SELECT MAX(sal) FROM emp",
+        "desc": "최고 급여"
+      },
+      {
+        "sql": "SELECT MIN(hiredate) FROM emp",
+        "desc": "가장 먼저 입사한 날짜"
+      },
+      {
+        "sql": "SELECT deptno, MAX(sal) AS max_sal, MIN(sal) AS min_sal FROM emp GROUP BY deptno ORDER BY deptno",
+        "desc": "부서별 최고/최저 급여"
+      }
+    ]
+  },
+  {
+    "id": "group_by",
+    "category": "집계 함수",
+    "name": "GROUP BY / HAVING",
+    "syntax": "SELECT 그룹컬럼, 집계함수 FROM 테이블 GROUP BY 그룹컬럼 HAVING 집계조건",
+    "summary": "행을 그룹으로 묶어 그룹별로 집계합니다. WHERE 는 그룹 전에 행을, HAVING 은 그룹 후에 그룹을 거릅니다.",
+    "notes": "SELECT 절의 집계되지 않은 컬럼은 모두 GROUP BY 에 있어야 합니다. 집계함수 조건은 WHERE 가 아니라 HAVING.",
+    "examples": [
+      {
+        "sql": "SELECT deptno, COUNT(*) AS cnt, ROUND(AVG(sal)) AS avg_sal FROM emp GROUP BY deptno ORDER BY deptno",
+        "desc": "부서별 인원과 평균 급여"
+      },
+      {
+        "sql": "SELECT job, COUNT(*) AS cnt FROM emp GROUP BY job HAVING COUNT(*) >= 3 ORDER BY cnt DESC",
+        "desc": "3명 이상인 직무만"
+      },
+      {
+        "sql": "SELECT deptno, job, SUM(sal) AS total FROM emp GROUP BY ROLLUP(deptno, job) ORDER BY deptno, job",
+        "desc": "ROLLUP 으로 소계/총계까지",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "listagg",
+    "category": "집계 함수",
+    "name": "LISTAGG",
+    "syntax": "LISTAGG(컬럼, '구분자') WITHIN GROUP (ORDER BY 정렬컬럼)",
+    "summary": "그룹 안의 여러 행의 값을 하나의 문자열로 이어 붙입니다.",
+    "notes": "결과가 4000 바이트를 넘으면 오류가 납니다(12.2 이상은 ON OVERFLOW TRUNCATE 사용 가능).",
+    "examples": [
+      {
+        "sql": "SELECT LISTAGG(ename, ', ') WITHIN GROUP (ORDER BY ename) FROM emp WHERE deptno = 10",
+        "desc": "10번 부서 사원 이름을 한 줄로"
+      },
+      {
+        "sql": "SELECT deptno, LISTAGG(ename, ',') WITHIN GROUP (ORDER BY sal DESC) AS members FROM emp GROUP BY deptno ORDER BY deptno",
+        "desc": "부서별 사원 목록(급여 높은 순)"
+      }
+    ]
+  },
+  {
+    "id": "stat_aggs",
+    "category": "집계 함수",
+    "name": "MEDIAN / STDDEV / VARIANCE",
+    "syntax": "MEDIAN(컬럼)\nSTDDEV(컬럼)  VARIANCE(컬럼)",
+    "summary": "중앙값, 표준편차, 분산을 구합니다. NULL 은 무시합니다.",
+    "notes": "AVG 는 이상치에 민감하고 MEDIAN 은 덜 민감합니다. 평균과 중앙값이 많이 다르면 분포가 한쪽으로 치우쳐 있다는 신호입니다.",
+    "examples": [
+      {
+        "sql": "SELECT MEDIAN(sal) FROM emp",
+        "desc": "급여 중앙값"
+      },
+      {
+        "sql": "SELECT ROUND(AVG(sal), 2) AS avg_sal, MEDIAN(sal) AS med_sal FROM emp",
+        "desc": "평균과 중앙값 비교"
+      },
+      {
+        "sql": "SELECT ROUND(STDDEV(sal), 2) AS sd, ROUND(VARIANCE(sal), 0) AS var FROM emp",
+        "desc": "표준편차와 분산"
+      },
+      {
+        "sql": "SELECT deptno, MEDIAN(sal) AS med FROM emp GROUP BY deptno ORDER BY deptno",
+        "desc": "부서별 중앙값"
+      }
+    ]
+  },
+  {
+    "id": "rollup",
+    "category": "집계 함수",
+    "name": "ROLLUP",
+    "syntax": "GROUP BY ROLLUP(c1, c2)",
+    "summary": "그룹별 소계와 전체 합계를 한 번에 구합니다. (c1,c2) → (c1) → () 순으로 오른쪽부터 줄여 가며 집계합니다.",
+    "notes": "소계 행에서는 해당 컬럼이 NULL 로 나옵니다. 진짜 NULL 과 구분하려면 GROUPING() 을 쓰세요. ROLLUP 안의 컬럼 순서가 바뀌면 소계의 기준이 달라집니다.",
+    "examples": [
+      {
+        "sql": "SELECT deptno, job, SUM(sal) AS sum_sal FROM emp GROUP BY ROLLUP(deptno, job) ORDER BY deptno, job",
+        "desc": "부서·직무별 합계 + 부서 소계 + 전체 합계",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT deptno, SUM(sal) AS sum_sal FROM emp GROUP BY ROLLUP(deptno) ORDER BY deptno",
+        "desc": "부서별 합계 + 전체 합계",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT SUM(sal) FROM emp GROUP BY ROLLUP(deptno) HAVING GROUPING(deptno) = 1",
+        "desc": "총합 행만 골라내기",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT deptno, job FROM emp GROUP BY ROLLUP(deptno, job))",
+        "desc": "ROLLUP 결과 행 수 (상세 + 소계 + 총계)",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "cube",
+    "category": "집계 함수",
+    "name": "CUBE",
+    "syntax": "GROUP BY CUBE(c1, c2)",
+    "summary": "가능한 모든 조합((c1,c2), (c1), (c2), ())의 소계를 구합니다. 교차 집계표에 적합합니다.",
+    "notes": "ROLLUP 보다 행이 많이 나옵니다 (컬럼 n 개면 2^n 개 조합). 필요한 조합만 원하면 GROUPING SETS 를 쓰는 것이 효율적입니다.",
+    "examples": [
+      {
+        "sql": "SELECT deptno, job, SUM(sal) AS sum_sal FROM emp GROUP BY CUBE(deptno, job) ORDER BY deptno, job",
+        "desc": "부서×직무 모든 조합의 합계",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT deptno, job FROM emp GROUP BY CUBE(deptno, job))",
+        "desc": "CUBE 결과 행 수",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT job, SUM(sal) AS sum_sal FROM emp GROUP BY CUBE(deptno, job) HAVING GROUPING(deptno) = 1 AND GROUPING(job) = 0 ORDER BY job",
+        "desc": "부서와 상관없는 직무별 합계만",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "grouping_sets",
+    "category": "집계 함수",
+    "name": "GROUPING / GROUPING SETS",
+    "syntax": "GROUPING(컬럼)\nGROUP BY GROUPING SETS ((c1), (c2), ())",
+    "summary": "GROUPING 은 해당 행이 소계로 만들어진 NULL 이면 1 을 돌려줍니다. GROUPING SETS 는 원하는 그룹 조합만 직접 지정합니다.",
+    "notes": "GROUPING SETS 는 UNION ALL 로 여러 번 GROUP BY 하는 것보다 테이블을 한 번만 읽어 빠릅니다.",
+    "examples": [
+      {
+        "sql": "SELECT CASE WHEN GROUPING(deptno) = 1 THEN '합계' ELSE TO_CHAR(deptno) END AS dept, SUM(sal) AS sum_sal FROM emp GROUP BY ROLLUP(deptno) ORDER BY GROUPING(deptno), deptno",
+        "desc": "소계 행에 '합계' 라벨 붙이기",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT deptno, job, SUM(sal) AS sum_sal FROM emp GROUP BY GROUPING SETS ((deptno), (job)) ORDER BY deptno, job",
+        "desc": "부서별과 직무별 합계를 따로",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT deptno, job FROM emp GROUP BY GROUPING SETS ((deptno), (job), ()))",
+        "desc": "행 수: 부서 3 + 직무 5 + 총계 1",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "row_number",
+    "category": "분석(윈도우) 함수",
+    "name": "ROW_NUMBER",
+    "syntax": "ROW_NUMBER() OVER ([PARTITION BY 그룹] ORDER BY 정렬)",
+    "summary": "정렬 순서대로 1, 2, 3… 고유한 번호를 매깁니다(동점이어도 서로 다른 번호).",
+    "notes": "그룹별 Top-N, 중복 제거(rn = 1 만 남기기)에 자주 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, ROW_NUMBER() OVER (ORDER BY sal DESC) AS rn FROM emp ORDER BY rn",
+        "desc": "급여 높은 순 번호"
+      },
+      {
+        "sql": "SELECT * FROM (SELECT deptno, ename, sal, ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY sal DESC) AS rn FROM emp) WHERE rn = 1 ORDER BY deptno",
+        "desc": "부서별 최고 급여자 1명"
+      }
+    ]
+  },
+  {
+    "id": "rank",
+    "category": "분석(윈도우) 함수",
+    "name": "RANK / DENSE_RANK",
+    "syntax": "RANK() OVER (ORDER BY ...)  /  DENSE_RANK() OVER (ORDER BY ...)",
+    "summary": "순위를 매깁니다. 동점이면 같은 순위. RANK 는 다음 순위를 건너뛰고(1,1,3), DENSE_RANK 는 건너뛰지 않습니다(1,1,2).",
+    "notes": "ROW_NUMBER 와 세 가지를 비교해 보세요.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, RANK() OVER (ORDER BY sal DESC) AS rnk, DENSE_RANK() OVER (ORDER BY sal DESC) AS drnk, ROW_NUMBER() OVER (ORDER BY sal DESC) AS rn FROM emp ORDER BY sal DESC, ename",
+        "desc": "SCOTT 과 FORD(동점 3000)의 순위 비교"
+      },
+      {
+        "sql": "SELECT deptno, ename, sal, RANK() OVER (PARTITION BY deptno ORDER BY sal DESC) AS dept_rank FROM emp ORDER BY deptno, dept_rank",
+        "desc": "부서 안에서의 급여 순위"
+      }
+    ]
+  },
+  {
+    "id": "lag_lead",
+    "category": "분석(윈도우) 함수",
+    "name": "LAG / LEAD",
+    "syntax": "LAG(컬럼 [, n [, 기본값]]) OVER (ORDER BY ...)  /  LEAD(...)",
+    "summary": "LAG 은 n 행 앞(이전) 값을, LEAD 는 n 행 뒤(다음) 값을 가져옵니다.",
+    "notes": "전월 대비 증감, 이전 행과의 차이 계산에 유용합니다. 첫/끝 행은 NULL(또는 지정한 기본값).",
+    "examples": [
+      {
+        "sql": "SELECT ename, hiredate, LAG(hiredate) OVER (ORDER BY hiredate, ename) AS prev_hire FROM emp ORDER BY hiredate, ename",
+        "desc": "바로 앞 입사자의 입사일"
+      },
+      {
+        "sql": "SELECT ename, sal, sal - LAG(sal, 1, sal) OVER (ORDER BY sal) AS diff_from_prev FROM emp WHERE deptno = 30 ORDER BY sal",
+        "desc": "앞 사람과의 급여 차이"
+      }
+    ]
+  },
+  {
+    "id": "sum_over",
+    "category": "분석(윈도우) 함수",
+    "name": "SUM OVER (누적/그룹 합계)",
+    "syntax": "SUM(컬럼) OVER ([PARTITION BY 그룹] [ORDER BY 정렬])",
+    "summary": "행을 줄이지 않고 합계를 각 행 옆에 붙입니다. ORDER BY 를 주면 누적 합계가 됩니다.",
+    "notes": "GROUP BY 는 행이 합쳐지지만 윈도우 함수는 모든 행이 그대로 남습니다. AVG/COUNT/MAX/MIN 도 같은 방식으로 사용 가능.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, SUM(sal) OVER (ORDER BY empno) AS running_total FROM emp WHERE deptno = 10 ORDER BY empno",
+        "desc": "사원번호 순 누적 급여"
+      },
+      {
+        "sql": "SELECT ename, deptno, sal, SUM(sal) OVER (PARTITION BY deptno) AS dept_total, ROUND(sal / SUM(sal) OVER (PARTITION BY deptno) * 100, 1) AS pct FROM emp ORDER BY deptno, sal DESC",
+        "desc": "부서 합계와 비율(%)"
+      }
+    ]
+  },
+  {
+    "id": "ntile",
+    "category": "분석(윈도우) 함수",
+    "name": "NTILE",
+    "syntax": "NTILE(n) OVER (ORDER BY ...)",
+    "summary": "정렬된 행을 n 개의 구간(버킷)으로 균등하게 나누어 구간 번호를 붙입니다.",
+    "notes": "상위 25% 같은 분위 구분에 사용합니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, NTILE(4) OVER (ORDER BY sal DESC) AS quartile FROM emp ORDER BY sal DESC, ename",
+        "desc": "급여를 4분위로 구분"
+      }
+    ]
+  },
+  {
+    "id": "first_value",
+    "category": "분석(윈도우) 함수",
+    "name": "FIRST_VALUE / LAST_VALUE",
+    "syntax": "FIRST_VALUE(컬럼) OVER (PARTITION BY ... ORDER BY ...)",
+    "summary": "윈도우(그룹) 안에서 첫 번째 값(FIRST_VALUE) 또는 마지막 값(LAST_VALUE)을 가져옵니다.",
+    "notes": "LAST_VALUE 는 기본 윈도우 범위가 '처음~현재 행'이라 의도와 다르게 나오기 쉽습니다. ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING 을 붙이세요.",
+    "examples": [
+      {
+        "sql": "SELECT deptno, ename, sal, FIRST_VALUE(ename) OVER (PARTITION BY deptno ORDER BY sal DESC, ename) AS top_earner FROM emp ORDER BY deptno, sal DESC",
+        "desc": "부서별 최고 급여자 이름을 각 행에 표시"
+      },
+      {
+        "sql": "SELECT deptno, ename, sal, LAST_VALUE(ename) OVER (PARTITION BY deptno ORDER BY sal DESC, ename ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS lowest_earner FROM emp ORDER BY deptno, sal DESC",
+        "desc": "부서별 최저 급여자 (윈도우 범위 명시)"
+      }
+    ]
+  },
+  {
+    "id": "window_frame",
+    "category": "분석(윈도우) 함수",
+    "name": "윈도우 절 (ROWS / RANGE)",
+    "syntax": "함수() OVER (PARTITION BY .. ORDER BY .. ROWS|RANGE BETWEEN 시작 AND 끝)",
+    "summary": "집계 범위를 현재 행 기준으로 지정합니다. 누적 합계, 이동 평균 등에 씁니다.",
+    "notes": "ORDER BY 만 쓰고 윈도우 절을 생략하면 기본값이 RANGE UNBOUNDED PRECEDING ~ CURRENT ROW 라서, 정렬 값이 같은 행(동점)은 같은 누적값을 갖습니다. 동점과 무관하게 한 행씩 누적하려면 ROWS 를 명시하세요.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, SUM(sal) OVER (ORDER BY sal) AS run_range, SUM(sal) OVER (ORDER BY sal ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS run_rows FROM emp ORDER BY sal, ename",
+        "desc": "RANGE(기본)는 동점이 같은 값, ROWS 는 한 행씩 누적"
+      },
+      {
+        "sql": "SELECT ename, sal, ROUND(AVG(sal) OVER (ORDER BY sal, empno ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING), 1) AS moving_avg FROM emp ORDER BY sal, empno",
+        "desc": "앞뒤 한 행씩 3행 이동 평균"
+      },
+      {
+        "sql": "SELECT ename, sal, SUM(sal) OVER (PARTITION BY deptno ORDER BY sal, empno ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS dept_total FROM emp ORDER BY deptno, sal",
+        "desc": "부서 전체 합계를 각 행에 붙이기"
+      }
+    ]
+  },
+  {
+    "id": "pct_rank",
+    "category": "분석(윈도우) 함수",
+    "name": "PERCENT_RANK / CUME_DIST / RATIO_TO_REPORT",
+    "syntax": "PERCENT_RANK() OVER (ORDER BY ..)\nCUME_DIST() OVER (ORDER BY ..)\nRATIO_TO_REPORT(컬럼) OVER ()",
+    "summary": "순위를 0~1 비율로(PERCENT_RANK), 누적 분포로(CUME_DIST), 전체 대비 비중으로(RATIO_TO_REPORT) 나타냅니다.",
+    "notes": "PERCENT_RANK = (순위-1)/(전체행수-1), CUME_DIST = (자신 이하 행 수)/(전체 행 수). RATIO_TO_REPORT 는 합계 대비 비율이라 모두 더하면 1 입니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, ROUND(PERCENT_RANK() OVER (ORDER BY sal), 3) AS pr, ROUND(CUME_DIST() OVER (ORDER BY sal), 3) AS cd FROM emp ORDER BY sal, ename",
+        "desc": "급여 백분위 순위와 누적 분포"
+      },
+      {
+        "sql": "SELECT ename, sal, ROUND(RATIO_TO_REPORT(sal) OVER () * 100, 1) AS pct FROM emp WHERE deptno = 10 ORDER BY sal DESC",
+        "desc": "10번 부서 내 급여 비중(%)"
+      },
+      {
+        "sql": "SELECT deptno, ename, sal, ROUND(RATIO_TO_REPORT(sal) OVER (PARTITION BY deptno) * 100, 1) AS dept_pct FROM emp ORDER BY deptno, sal DESC",
+        "desc": "부서 내 비중(%)"
+      }
+    ]
+  },
+  {
+    "id": "nth_pct",
+    "category": "분석(윈도우) 함수",
+    "name": "NTH_VALUE / PERCENTILE_CONT",
+    "syntax": "NTH_VALUE(컬럼, n) OVER (...)\nPERCENTILE_CONT(p) WITHIN GROUP (ORDER BY 컬럼)",
+    "summary": "n 번째 값을 가져오거나, 백분위수(연속값)를 구합니다.",
+    "notes": "NTH_VALUE 는 기본 윈도우가 현재 행까지라서 마지막 행들만 NULL 이 아닌 값을 보게 됩니다. 전체에서 n 번째를 쓰려면 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING 을 붙이세요. PERCENTILE_CONT(0.5) 는 MEDIAN 과 같습니다.",
+    "examples": [
+      {
+        "sql": "SELECT DISTINCT NTH_VALUE(sal, 2) OVER (ORDER BY sal DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS second_sal FROM emp",
+        "desc": "두 번째로 높은 급여"
+      },
+      {
+        "sql": "SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY sal) FROM emp",
+        "desc": "중앙값 (MEDIAN 과 동일)"
+      },
+      {
+        "sql": "SELECT PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY sal) FROM emp",
+        "desc": "상위 10% 경계 급여"
+      }
+    ]
+  },
+  {
+    "id": "topn_rownum",
+    "category": "Top-N 쿼리",
+    "name": "ROWNUM (Top-N 기본)",
+    "syntax": "SELECT ... FROM (SELECT ... ORDER BY 정렬기준) WHERE ROWNUM <= n",
+    "summary": "결과의 상위 n 건만 가져옵니다. ROWNUM 은 행이 조회될 때 1, 2, 3… 번호를 붙이는 가상 컬럼입니다.",
+    "notes": "핵심은 '먼저 정렬, 그 다음 ROWNUM' 입니다. ROWNUM 은 ORDER BY 보다 먼저 부여되므로 같은 SELECT 에서 ORDER BY 와 함께 쓰면 정렬된 상위 n건이 아닙니다. 반드시 정렬을 서브쿼리(인라인 뷰)로 감싸세요. 모든 Oracle 버전에서 동작합니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal FROM (SELECT ename, sal FROM emp ORDER BY sal DESC, ename) WHERE ROWNUM <= 3",
+        "desc": "✅ 급여 상위 3명 (정렬 → ROWNUM)"
+      },
+      {
+        "sql": "SELECT ename, sal FROM emp WHERE ROWNUM <= 3 ORDER BY sal DESC",
+        "desc": "❌ 잘못된 예: 아무 3명을 먼저 뽑고 그 안에서 정렬 → 상위 3명이 아님"
+      },
+      {
+        "sql": "SELECT ename, sal FROM emp WHERE ROWNUM > 1",
+        "desc": "ROWNUM > 1 은 항상 0건 (첫 행이 1번을 못 받으면 탈락하기 때문)"
+      },
+      {
+        "sql": "SELECT ename, hiredate FROM (SELECT ename, hiredate FROM emp ORDER BY hiredate, ename) WHERE ROWNUM = 1",
+        "desc": "가장 먼저 입사한 사원 1명 (ROWNUM = 1 은 가능)"
+      }
+    ]
+  },
+  {
+    "id": "topn_fetch",
+    "category": "Top-N 쿼리",
+    "name": "FETCH FIRST n ROWS (12c 이상)",
+    "syntax": "SELECT ... ORDER BY 정렬기준 FETCH FIRST n ROWS ONLY  |  FETCH FIRST n PERCENT ROWS ONLY",
+    "summary": "ORDER BY 뒤에 붙여 상위 n건(또는 n%)만 가져오는 표준 SQL 문법입니다. ROWNUM 인라인 뷰보다 훨씬 간단합니다.",
+    "notes": "Oracle 12c 이상에서만 사용할 수 있습니다(11g 이하는 ROWNUM). 내부적으로는 ROW_NUMBER 윈도우 함수로 변환되어 실행됩니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal FROM emp ORDER BY sal DESC, ename FETCH FIRST 3 ROWS ONLY",
+        "desc": "급여 상위 3명"
+      },
+      {
+        "sql": "SELECT ename, sal FROM emp ORDER BY sal, ename FETCH FIRST 1 ROWS ONLY",
+        "desc": "급여가 가장 낮은 1명"
+      },
+      {
+        "sql": "SELECT ename, sal FROM emp ORDER BY sal DESC, ename FETCH FIRST 25 PERCENT ROWS ONLY",
+        "desc": "상위 25% (14명 중 올림해서 4명)"
+      }
+    ]
+  },
+  {
+    "id": "topn_ties",
+    "category": "Top-N 쿼리",
+    "name": "WITH TIES (동점 포함)",
+    "syntax": "... ORDER BY 정렬기준 FETCH FIRST n ROWS WITH TIES",
+    "summary": "n 번째 순위와 같은 값을 가진 행을 모두 포함해서 가져옵니다. ONLY 는 정확히 n건만 자릅니다.",
+    "notes": "동점 처리가 중요한 순위 조회(상위 N위까지 모두 표시)에 사용합니다. ORDER BY 가 반드시 필요합니다. 12c 이상.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal FROM emp ORDER BY sal DESC FETCH FIRST 2 ROWS ONLY",
+        "desc": "ONLY: 정확히 2건 (3000점 동점자 중 한 명만 나올 수 있음)"
+      },
+      {
+        "sql": "SELECT ename, sal FROM emp ORDER BY sal DESC FETCH FIRST 2 ROWS WITH TIES",
+        "desc": "WITH TIES: 2등과 동점인 3000 점이 모두 포함 → 3건"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT ename, sal FROM emp ORDER BY sal DESC FETCH FIRST 2 ROWS WITH TIES)",
+        "desc": "실제로 몇 건이 나오는지 세어 보기 → 3"
+      }
+    ]
+  },
+  {
+    "id": "topn_paging",
+    "category": "Top-N 쿼리",
+    "name": "페이징 (OFFSET / ROWNUM)",
+    "syntax": "ORDER BY ... OFFSET (페이지-1)*크기 ROWS FETCH NEXT 크기 ROWS ONLY",
+    "summary": "목록 화면의 '2페이지, 3페이지'처럼 건너뛰고 n건만 가져옵니다.",
+    "notes": "OFFSET 값 = (페이지번호 - 1) × 페이지크기. 정렬 기준이 동점이 많으면 페이지마다 순서가 달라질 수 있으니 ORDER BY 끝에 유일한 컬럼(PK)을 꼭 넣으세요. 11g 이하는 ROWNUM 을 두 번 쓰는 방식을 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT empno, ename, sal FROM emp ORDER BY sal DESC, empno OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY",
+        "desc": "1페이지 (페이지당 5건)"
+      },
+      {
+        "sql": "SELECT empno, ename, sal FROM emp ORDER BY sal DESC, empno OFFSET 5 ROWS FETCH NEXT 5 ROWS ONLY",
+        "desc": "2페이지 → OFFSET 5"
+      },
+      {
+        "sql": "SELECT empno, ename, sal FROM (SELECT t.*, ROWNUM AS rn FROM (SELECT empno, ename, sal FROM emp ORDER BY sal DESC, empno) t WHERE ROWNUM <= 10) WHERE rn > 5",
+        "desc": "11g 이하 방식, 2페이지: 안쪽 ROWNUM <= 끝번호, 바깥 rn > 시작번호"
+      }
+    ]
+  },
+  {
+    "id": "topn_group",
+    "category": "Top-N 쿼리",
+    "name": "그룹별 Top-N (윈도우 함수)",
+    "syntax": "SELECT * FROM (SELECT ..., ROW_NUMBER() OVER (PARTITION BY 그룹 ORDER BY 기준) rn FROM ...) WHERE rn <= n",
+    "summary": "부서별 상위 2명처럼 '그룹 안에서' 상위 n건을 뽑습니다. ROWNUM/FETCH FIRST 는 전체 기준이라 이 문제를 풀 수 없습니다.",
+    "notes": "ROW_NUMBER: 동점이어도 n건만. RANK: 동점은 같은 순위라 n건을 넘을 수 있음. DENSE_RANK: 순위를 건너뛰지 않아 'N번째로 높은 값' 구할 때 적합.",
+    "examples": [
+      {
+        "sql": "SELECT deptno, ename, sal FROM (SELECT deptno, ename, sal, ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY sal DESC, ename) AS rn FROM emp) WHERE rn <= 2 ORDER BY deptno, sal DESC",
+        "desc": "부서별 급여 상위 2명 (ROW_NUMBER)"
+      },
+      {
+        "sql": "SELECT deptno, ename, sal FROM (SELECT deptno, ename, sal, RANK() OVER (PARTITION BY deptno ORDER BY sal DESC) AS rnk FROM emp) WHERE rnk = 1 ORDER BY deptno, ename",
+        "desc": "부서별 1등을 RANK 로 — 20번 부서는 3000점 동점 2명(SCOTT, FORD)이 모두 나옴 (ROW_NUMBER 라면 1명만)"
+      },
+      {
+        "sql": "SELECT ename, sal FROM (SELECT ename, sal, DENSE_RANK() OVER (ORDER BY sal DESC) AS dr FROM emp) WHERE dr = 3",
+        "desc": "급여가 3번째로 높은 사람 (DENSE_RANK)"
+      },
+      {
+        "sql": "SELECT MAX(sal) FROM emp WHERE sal < (SELECT MAX(sal) FROM emp)",
+        "desc": "두 번째로 높은 급여 값 (서브쿼리 방식) → 3000"
+      }
+    ]
+  },
+  {
+    "id": "topn_keep",
+    "category": "Top-N 쿼리",
+    "name": "KEEP (DENSE_RANK FIRST / LAST)",
+    "syntax": "집계함수(컬럼) KEEP (DENSE_RANK FIRST | LAST ORDER BY 정렬기준) [GROUP BY ...]",
+    "summary": "정렬 기준으로 1등(FIRST) 또는 꼴찌(LAST)인 행들만 남기고 그 행의 값을 집계합니다. 서브쿼리 없이 '최고 급여자의 이름' 같은 값을 한 번에 구합니다.",
+    "notes": "1등이 여럿이면 그 행들에 집계함수(MAX/MIN 등)가 적용됩니다. Oracle 전용 문법입니다.",
+    "examples": [
+      {
+        "sql": "SELECT MAX(ename) KEEP (DENSE_RANK FIRST ORDER BY sal DESC) FROM emp",
+        "desc": "급여가 가장 높은 사원의 이름 → KING",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT MAX(sal) KEEP (DENSE_RANK FIRST ORDER BY hiredate) FROM emp",
+        "desc": "가장 먼저 입사한 사원의 급여",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT deptno, MAX(ename) KEEP (DENSE_RANK FIRST ORDER BY sal DESC) AS top_earner, MAX(sal) AS top_sal FROM emp GROUP BY deptno ORDER BY deptno",
+        "desc": "부서별 최고 급여자와 급여",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "topn_maxrow",
+    "category": "Top-N 쿼리",
+    "name": "최댓값/최솟값 행 찾기 (서브쿼리)",
+    "syntax": "SELECT ... FROM 테이블 WHERE 컬럼 = (SELECT MAX(컬럼) FROM 테이블)",
+    "summary": "가장 큰/작은 값을 가진 행 전체를 가져옵니다. 동점이면 모두 나옵니다.",
+    "notes": "1건만 필요하면 ROWNUM/FETCH FIRST 1, 동점을 모두 원하면 이 방식이나 WITH TIES 를 씁니다. 그룹별 최댓값 행은 상관 서브쿼리 또는 윈도우 함수를 사용합니다. 성능은 '튜닝 실습' 7번(Top-N)에서 실행계획으로 비교해 보세요.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal FROM emp WHERE sal = (SELECT MAX(sal) FROM emp)",
+        "desc": "급여가 가장 높은 사원"
+      },
+      {
+        "sql": "SELECT ename, hiredate FROM emp WHERE hiredate = (SELECT MIN(hiredate) FROM emp)",
+        "desc": "가장 먼저 입사한 사원"
+      },
+      {
+        "sql": "SELECT e.ename, e.deptno, e.sal FROM emp e WHERE e.sal = (SELECT MAX(sal) FROM emp WHERE deptno = e.deptno) ORDER BY e.deptno, e.ename",
+        "desc": "부서별 최고 급여자 (상관 서브쿼리, 동점 모두 포함)"
+      }
+    ]
+  },
+  {
+    "id": "union",
+    "category": "집합 연산자",
+    "name": "UNION / UNION ALL",
+    "syntax": "쿼리1 UNION [ALL] 쿼리2",
+    "summary": "두 결과를 세로로 합칩니다. UNION 은 중복을 제거(정렬 발생), UNION ALL 은 중복을 그대로 둡니다.",
+    "notes": "중복이 없다는 것을 알거나 상관없으면 UNION ALL 이 훨씬 빠릅니다. 두 쿼리의 컬럼 수와 타입이 맞아야 하고, 컬럼 이름은 첫 번째 쿼리 기준입니다. ORDER BY 는 맨 마지막에 한 번만 씁니다.",
+    "examples": [
+      {
+        "sql": "SELECT deptno FROM emp UNION SELECT deptno FROM dept ORDER BY 1",
+        "desc": "중복 제거하고 합치기"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT deptno FROM emp UNION ALL SELECT deptno FROM dept)",
+        "desc": "UNION ALL: 14 + 4 행"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT deptno FROM emp UNION SELECT deptno FROM dept)",
+        "desc": "UNION: 중복 제거 후 4 행"
+      },
+      {
+        "sql": "SELECT ename AS name, 'EMP' AS src FROM emp WHERE deptno = 10 UNION ALL SELECT dname, 'DEPT' FROM dept WHERE deptno = 10 ORDER BY src, name",
+        "desc": "출처 구분 컬럼을 붙여 합치기"
+      }
+    ]
+  },
+  {
+    "id": "intersect_minus",
+    "category": "집합 연산자",
+    "name": "INTERSECT / MINUS",
+    "syntax": "쿼리1 INTERSECT 쿼리2\n쿼리1 MINUS 쿼리2",
+    "summary": "INTERSECT 는 두 결과의 교집합, MINUS 는 첫 번째에만 있는 차집합입니다 (표준 SQL 의 EXCEPT).",
+    "notes": "둘 다 중복을 제거합니다. NULL 끼리는 같은 값으로 취급합니다(IN 과 다른 점). 존재 여부 확인은 EXISTS/NOT EXISTS 가 성능상 유리한 경우가 많습니다.",
+    "examples": [
+      {
+        "sql": "SELECT deptno FROM dept INTERSECT SELECT deptno FROM emp ORDER BY 1",
+        "desc": "사원이 있는 부서"
+      },
+      {
+        "sql": "SELECT deptno FROM dept MINUS SELECT deptno FROM emp",
+        "desc": "사원이 없는 부서"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM (SELECT job FROM emp WHERE deptno = 10 INTERSECT SELECT job FROM emp WHERE deptno = 20)",
+        "desc": "10번과 20번 부서에 공통인 직무 수"
+      },
+      {
+        "sql": "SELECT job FROM emp WHERE deptno = 20 MINUS SELECT job FROM emp WHERE deptno = 10 ORDER BY 1",
+        "desc": "20번에만 있는 직무"
+      }
+    ]
+  },
+  {
+    "id": "join_inner",
+    "category": "조인",
+    "name": "INNER JOIN / USING / CROSS JOIN",
+    "syntax": "FROM a JOIN b ON a.키 = b.키\nFROM a JOIN b USING (공통컬럼)\nFROM a CROSS JOIN b",
+    "summary": "양쪽에 모두 있는 행만 연결합니다. USING 은 컬럼 이름이 같을 때 짧게 쓰는 방법, CROSS JOIN 은 모든 조합(곱집합)입니다.",
+    "notes": "조인 조건을 빠뜨리면 의도치 않은 곱집합(14×4=56행)이 됩니다. ANSI 문법(JOIN ... ON)에서는 조인 조건(ON)과 필터 조건(WHERE)을 분리해 쓰기 때문에 읽기 좋습니다. USING 을 쓴 컬럼에는 별칭(테이블 접두사)을 붙일 수 없습니다.",
+    "examples": [
+      {
+        "sql": "SELECT e.ename, d.dname FROM emp e JOIN dept d ON e.deptno = d.deptno WHERE e.deptno = 10 ORDER BY e.ename",
+        "desc": "기본 INNER JOIN"
+      },
+      {
+        "sql": "SELECT ename, dname FROM emp JOIN dept USING (deptno) WHERE deptno = 20 ORDER BY ename",
+        "desc": "USING 으로 간단하게",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp CROSS JOIN dept",
+        "desc": "곱집합: 14 × 4"
+      },
+      {
+        "sql": "SELECT e.ename, e.sal, d.dname FROM emp e, dept d WHERE e.deptno = d.deptno AND e.sal > 2500 ORDER BY e.sal DESC",
+        "desc": "오라클 방식(콤마 조인)"
+      }
+    ]
+  },
+  {
+    "id": "join_outer",
+    "category": "조인",
+    "name": "OUTER JOIN",
+    "syntax": "FROM a LEFT|RIGHT|FULL [OUTER] JOIN b ON ...\nWHERE a.키 = b.키(+)   -- 오라클 전용 표기",
+    "summary": "한쪽에 짝이 없어도 그쪽 행을 남기는 조인입니다. 짝이 없는 쪽 컬럼은 NULL 이 됩니다.",
+    "notes": "LEFT JOIN 후 오른쪽 테이블 컬럼을 WHERE 에 쓰면 OUTER 효과가 사라집니다(INNER 와 같아짐). 오른쪽 테이블 조건은 ON 절에 쓰세요. (+) 표기는 (+) 가 붙은 쪽이 짝 없을 때 NULL 로 채워지는 쪽입니다.",
+    "examples": [
+      {
+        "sql": "SELECT d.dname, COUNT(e.empno) AS cnt FROM dept d LEFT OUTER JOIN emp e ON e.deptno = d.deptno GROUP BY d.dname ORDER BY d.dname",
+        "desc": "사원이 없는 부서도 0 으로 표시"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM dept d LEFT JOIN emp e ON e.deptno = d.deptno WHERE e.empno IS NULL",
+        "desc": "사원이 없는 부서 수 (안티 조인 패턴)"
+      },
+      {
+        "sql": "SELECT d.dname, COUNT(e.empno) AS cnt FROM dept d, emp e WHERE d.deptno = e.deptno(+) GROUP BY d.dname ORDER BY d.dname",
+        "desc": "오라클 (+) 표기",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT d.dname, COUNT(e.empno) AS cnt FROM dept d LEFT JOIN emp e ON e.deptno = d.deptno AND e.sal > 2000 GROUP BY d.dname ORDER BY d.dname",
+        "desc": "필터를 ON 절에 두면 OUTER 유지"
+      },
+      {
+        "sql": "SELECT d.dname, COUNT(e.empno) AS cnt FROM dept d LEFT JOIN emp e ON e.deptno = d.deptno WHERE e.sal > 2000 GROUP BY d.dname ORDER BY d.dname",
+        "desc": "필터를 WHERE 에 두면 INNER 처럼 동작 (40번 부서 사라짐)"
+      }
+    ]
+  },
+  {
+    "id": "join_self",
+    "category": "조인",
+    "name": "SELF JOIN",
+    "syntax": "FROM emp e JOIN emp m ON e.mgr = m.empno",
+    "summary": "같은 테이블을 두 번 조인해 행과 행의 관계(상사-부하 등)를 구합니다.",
+    "notes": "별칭 e, m 을 반드시 구분해서 써야 합니다. 최상위자(mgr 가 NULL)는 INNER JOIN 에서 빠지므로 포함하려면 LEFT JOIN 을 쓰세요.",
+    "examples": [
+      {
+        "sql": "SELECT e.ename AS emp, m.ename AS mgr FROM emp e LEFT JOIN emp m ON e.mgr = m.empno ORDER BY e.empno",
+        "desc": "사원과 상사 (KING 은 상사 없음)"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp e JOIN emp m ON e.mgr = m.empno WHERE e.sal > m.sal",
+        "desc": "상사보다 급여가 많은 사원 수"
+      },
+      {
+        "sql": "SELECT e.ename, e.sal, m.ename AS mgr, m.sal AS mgr_sal FROM emp e JOIN emp m ON e.mgr = m.empno WHERE e.sal > m.sal ORDER BY e.ename",
+        "desc": "상사보다 급여가 많은 사원"
+      }
+    ]
+  },
+  {
+    "id": "semi_anti",
+    "category": "조인",
+    "name": "EXISTS / NOT EXISTS / IN / NOT IN",
+    "syntax": "WHERE EXISTS (서브쿼리)\nWHERE 컬럼 [NOT] IN (서브쿼리)",
+    "summary": "다른 테이블에 짝이 있는지(세미 조인)/없는지(안티 조인)만 확인합니다. 조인과 달리 행이 늘어나지 않습니다.",
+    "notes": "NOT IN 은 서브쿼리 결과에 NULL 이 하나라도 있으면 항상 결과가 0 건이 됩니다 (NULL 비교는 알 수 없음). 그래서 NOT IN 대신 NOT EXISTS 를 쓰는 것이 안전합니다. EXISTS 는 조건을 만족하는 첫 행에서 멈춥니다.",
+    "examples": [
+      {
+        "sql": "SELECT dname FROM dept d WHERE EXISTS (SELECT 1 FROM emp e WHERE e.deptno = d.deptno) ORDER BY dname",
+        "desc": "사원이 있는 부서"
+      },
+      {
+        "sql": "SELECT dname FROM dept d WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.deptno = d.deptno)",
+        "desc": "사원이 없는 부서"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp WHERE empno NOT IN (SELECT mgr FROM emp)",
+        "desc": "NOT IN 함정: mgr 에 NULL(KING)이 있어 0 건"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp e WHERE NOT EXISTS (SELECT 1 FROM emp x WHERE x.mgr = e.empno)",
+        "desc": "NOT EXISTS 는 NULL 에 안전: 부하가 없는 사원 수"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp WHERE empno NOT IN (SELECT mgr FROM emp WHERE mgr IS NOT NULL)",
+        "desc": "NOT IN 도 NULL 을 걸러 내면 정상"
+      }
+    ]
+  },
+  {
+    "id": "subquery",
+    "category": "조인",
+    "name": "서브쿼리 (스칼라 / 인라인뷰 / 상관)",
+    "syntax": "SELECT (서브쿼리) ...      -- 스칼라\nFROM (서브쿼리) alias  -- 인라인 뷰\nWHERE ... (서브쿼리 참조 바깥 컬럼)  -- 상관",
+    "summary": "서브쿼리를 SELECT 목록, FROM 절, WHERE 절 어디에 두는지에 따라 부르는 이름과 쓰임이 다릅니다.",
+    "notes": "스칼라 서브쿼리는 1행 1열만 돌려줘야 합니다(아니면 ORA-01427). 상관 서브쿼리는 바깥 행마다 실행될 수 있어 느릴 수 있으니 조인이나 윈도우 함수로 바꿀 수 있는지 검토하세요. WITH 절(서브쿼리 팩토링)로 이름을 붙이면 읽기 쉽습니다.",
+    "examples": [
+      {
+        "sql": "SELECT ename, sal, (SELECT ROUND(AVG(sal)) FROM emp) AS avg_sal FROM emp WHERE deptno = 10 ORDER BY ename",
+        "desc": "스칼라 서브쿼리: 전체 평균을 컬럼으로"
+      },
+      {
+        "sql": "SELECT dname, cnt FROM (SELECT deptno, COUNT(*) AS cnt FROM emp GROUP BY deptno) v JOIN dept d ON d.deptno = v.deptno ORDER BY dname",
+        "desc": "인라인 뷰: 집계 후 조인"
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp e WHERE sal > (SELECT AVG(sal) FROM emp WHERE deptno = e.deptno)",
+        "desc": "상관 서브쿼리: 자기 부서 평균보다 많이 받는 사원 수"
+      },
+      {
+        "sql": "WITH dept_avg AS (SELECT deptno, AVG(sal) AS avg_sal FROM emp GROUP BY deptno) SELECT e.ename, e.sal FROM emp e JOIN dept_avg a ON a.deptno = e.deptno WHERE e.sal > a.avg_sal ORDER BY e.ename",
+        "desc": "WITH 절로 이름 붙이기"
+      }
+    ]
+  },
+  {
+    "id": "connect_by",
+    "category": "계층 쿼리",
+    "name": "CONNECT BY (계층 쿼리)",
+    "syntax": "SELECT ... FROM 테이블\nSTART WITH 시작조건\nCONNECT BY [NOCYCLE] PRIOR 부모키 = 자식키\n[ORDER SIBLINGS BY ...]",
+    "summary": "부모-자식 관계(조직도, 메뉴, BOM)를 트리로 탐색하는 오라클 고유 문법입니다.",
+    "notes": "PRIOR 가 붙은 쪽이 \"이미 찾은 부모 행\" 입니다. PRIOR empno = mgr 는 부모의 empno 가 자식의 mgr 인 행을 찾아 아래로 내려갑니다. 순서를 바꾸면(PRIOR mgr = empno) 위로 올라갑니다. LEVEL 은 깊이(루트=1). WHERE 는 탐색 후 걸러내는 필터이므로 가지치기는 CONNECT BY 절 조건에 씁니다. 순환 참조가 있으면 NOCYCLE 이 필요합니다.",
+    "examples": [
+      {
+        "sql": "SELECT LPAD(' ', 2 * (LEVEL - 1)) || ename AS tree, LEVEL AS lvl, job FROM emp START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr ORDER SIBLINGS BY ename",
+        "desc": "조직도 트리 (들여쓰기)",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM emp START WITH ename = 'JONES' CONNECT BY PRIOR empno = mgr",
+        "desc": "JONES 와 모든 부하 직원 수 (아래로)",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT MAX(LEVEL) FROM emp START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr",
+        "desc": "조직의 최대 깊이",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT ename, LEVEL FROM emp START WITH ename = 'SMITH' CONNECT BY empno = PRIOR mgr ORDER BY LEVEL",
+        "desc": "SMITH 에서 위로 올라가기 (상사 체인)",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "connect_by_fn",
+    "category": "계층 쿼리",
+    "name": "SYS_CONNECT_BY_PATH / CONNECT_BY_ISLEAF / LEVEL 생성",
+    "syntax": "SYS_CONNECT_BY_PATH(컬럼, 구분자)\nCONNECT_BY_ISLEAF\nSELECT LEVEL FROM DUAL CONNECT BY LEVEL <= n",
+    "summary": "경로 문자열, 말단 노드 여부, 그리고 CONNECT BY 로 숫자/날짜 열을 만드는 기법입니다.",
+    "notes": "SELECT LEVEL FROM DUAL CONNECT BY LEVEL <= 10 은 1~10 행을 만드는 관용구이며 달력, 빈 날짜 채우기에 유용합니다.",
+    "examples": [
+      {
+        "sql": "SELECT SYS_CONNECT_BY_PATH(ename, '/') AS path FROM emp WHERE ename = 'SMITH' START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr",
+        "desc": "KING 부터 SMITH 까지의 경로",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT ename FROM emp WHERE CONNECT_BY_ISLEAF = 1 START WITH mgr IS NULL CONNECT BY PRIOR empno = mgr ORDER BY ename",
+        "desc": "말단(부하 없는) 사원",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT SUM(LEVEL) FROM DUAL CONNECT BY LEVEL <= 10",
+        "desc": "1 부터 10 까지의 합",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT TO_CHAR(TO_DATE('2024-01-01','YYYY-MM-DD') + LEVEL - 1, 'YYYY-MM-DD DY') AS d FROM DUAL CONNECT BY LEVEL <= 7",
+        "desc": "연속된 7일 날짜 만들기",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "recursive_with",
+    "category": "계층 쿼리",
+    "name": "재귀 WITH (재귀 서브쿼리 팩토링)",
+    "syntax": "WITH t (컬럼들) AS (\n  앵커 쿼리\n  UNION ALL\n  재귀 쿼리 (t 를 참조)\n)\nSELECT ... FROM t",
+    "summary": "ANSI 표준 방식의 계층/반복 쿼리입니다 (11gR2 이상). CONNECT BY 보다 이식성이 좋습니다.",
+    "notes": "앵커(시작) 쿼리와 재귀 쿼리를 UNION ALL 로 연결합니다. 종료 조건을 꼭 넣으세요. 깊이를 직접 계산해야 하는 점이 CONNECT BY 의 LEVEL 과 다릅니다.",
+    "examples": [
+      {
+        "sql": "WITH t (n) AS (SELECT 1 FROM DUAL UNION ALL SELECT n + 1 FROM t WHERE n < 5) SELECT SUM(n) FROM t",
+        "desc": "1 부터 5 까지의 합"
+      },
+      {
+        "sql": "WITH org (empno, ename, lvl) AS (SELECT empno, ename, 1 FROM emp WHERE mgr IS NULL UNION ALL SELECT e.empno, e.ename, o.lvl + 1 FROM emp e JOIN org o ON e.mgr = o.empno) SELECT MAX(lvl) FROM org",
+        "desc": "조직 최대 깊이"
+      },
+      {
+        "sql": "WITH org (empno, ename, lvl) AS (SELECT empno, ename, 1 FROM emp WHERE ename = 'JONES' UNION ALL SELECT e.empno, e.ename, o.lvl + 1 FROM emp e JOIN org o ON e.mgr = o.empno) SELECT COUNT(*) FROM org",
+        "desc": "JONES 부터 아래로 내려간 사원 수"
+      }
+    ]
+  },
+  {
+    "id": "pivot",
+    "category": "고급 SQL",
+    "name": "PIVOT / UNPIVOT",
+    "syntax": "SELECT * FROM (원본) PIVOT (집계함수 FOR 컬럼 IN (값 AS 별칭, ...))\nSELECT * FROM (원본) UNPIVOT (값컬럼 FOR 이름컬럼 IN (컬럼1, 컬럼2))",
+    "summary": "PIVOT 은 행을 열로, UNPIVOT 은 열을 행으로 돌립니다 (11g 이상).",
+    "notes": "PIVOT 의 IN 목록은 고정된 값이어야 합니다(동적으로 만들려면 동적 SQL 필요). 전통적인 대안은 SUM(DECODE(...)) 또는 SUM(CASE ...) 로 열을 만드는 방식이며 어느 DB 에서나 동작합니다.",
+    "examples": [
+      {
+        "sql": "SELECT * FROM (SELECT deptno, job, sal FROM emp) PIVOT (SUM(sal) FOR job IN ('CLERK' AS clerk, 'MANAGER' AS manager, 'SALESMAN' AS salesman)) ORDER BY deptno",
+        "desc": "직무를 열로 펼치기",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT deptno, SUM(CASE WHEN job = 'CLERK' THEN sal END) AS clerk, SUM(CASE WHEN job = 'MANAGER' THEN sal END) AS manager, SUM(CASE WHEN job = 'SALESMAN' THEN sal END) AS salesman FROM emp GROUP BY deptno ORDER BY deptno",
+        "desc": "PIVOT 이 없을 때: CASE 로 같은 결과"
+      },
+      {
+        "sql": "SELECT * FROM (SELECT deptno, SUM(sal) AS s_sum, MAX(sal) AS s_max FROM emp GROUP BY deptno) UNPIVOT (val FOR kind IN (s_sum, s_max)) ORDER BY deptno, kind",
+        "desc": "열을 행으로 돌리기",
+        "oracleOnly": true
+      }
+    ]
+  },
+  {
+    "id": "misc_fn",
+    "category": "고급 SQL",
+    "name": "USER / SYS_GUID / ROWID / JSON_VALUE",
+    "syntax": "USER\nSYS_GUID()\nROWID\nJSON_VALUE(문자열, '$.경로')",
+    "summary": "현재 접속 계정, 전역 고유 ID, 행의 물리적 주소, JSON 값 추출입니다.",
+    "notes": "ROWID 는 행의 물리적 위치라서 가장 빠른 접근 방법이지만 행이 이동하면 바뀔 수 있어 저장해 두고 쓰면 안 됩니다. 중복 행 삭제 같은 일회성 작업에 유용합니다. JSON_VALUE 는 12.1.0.2 이상이며 JSON_TABLE 로 여러 값을 행으로 펼칠 수 있습니다.",
+    "examples": [
+      {
+        "sql": "SELECT USER FROM DUAL",
+        "desc": "현재 접속한 계정"
+      },
+      {
+        "sql": "SELECT LENGTH(RAWTOHEX(SYS_GUID())) FROM DUAL",
+        "desc": "SYS_GUID 는 16바이트(16진수 32자)"
+      },
+      {
+        "sql": "SELECT ROWID, empno FROM emp WHERE empno = 7369",
+        "desc": "행의 물리 주소 (DB 마다 값이 다름)",
+        "oracleOnly": true
+      },
+      {
+        "sql": "SELECT JSON_VALUE('{\"a\":{\"b\":10}}', '$.a.b') FROM DUAL",
+        "desc": "JSON 에서 값 꺼내기",
+        "oracleOnly": true
+      }
+    ]
+  }
+]

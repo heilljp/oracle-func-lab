@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head(${f.name})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <div class="crumb"><a th:href="@{/}">홈</a> › <span th:text="${f.category}"></span></div>
+        <h1 th:text="${f.name}">함수</h1>
+        <pre class="syntax" th:text="${f.syntax}">문법</pre>
+        <p class="lead" th:text="${f.summary}">설명</p>
+        <p class="note" th:if="${!#strings.isEmpty(f.notes)}">💡 <span th:text="${f.notes}"></span></p>
+
+        <h2>예제 <small>(SQL 을 직접 수정해서 실행해 보세요)</small></h2>
+        <div class="example" th:each="ex, st : ${f.examples}">
+            <div class="ex-head"><b th:text="'예제 ' + ${st.count}">예제</b> — <span th:text="${ex.desc}">설명</span></div>
+            <textarea class="sql" spellcheck="false" rows="2" th:text="${ex.sql}"></textarea>
+            <div class="actions">
+                <button type="button" class="run">▶ 실행</button>
+                <button type="button" class="reset" th:attr="data-orig=${ex.sql}">↺ 원래대로</button>
+            </div>
+            <div class="out"></div>
+        </div>
+
+        <div class="pager">
+            <a class="btn" th:href="@{/quiz}">이 함수 배웠으면 → 퀴즈 풀기</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

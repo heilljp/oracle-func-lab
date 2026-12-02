@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Oracle 함수 학습'">Oracle 함수 학습</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/settings.js}"></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<aside th:fragment="sidebar" class="sidebar">
+    <a class="brand" th:href="@{/}">🔶 Oracle 함수 학습</a>
+    <form th:action="@{/}" method="get" class="search">
+        <input type="search" name="q" placeholder="함수 검색 (예: date, 반올림)">
+    </form>
+    <nav class="mainnav">
+        <a th:href="@{/playground}">▶ SQL 실습장</a>
+        <a th:href="@{/quiz}">🎯 퀴즈</a>
+        <a th:href="@{/plan}">🔍 실행계획 분석기</a>
+        <a th:href="@{/tuning}">⚡ 튜닝 실습</a>
+        <a th:href="@{/plsql}">🧩 PL/SQL 학습</a>
+        <a th:href="@{/plsql/quiz}">📝 PL/SQL 퀴즈</a>
+        <a th:href="@{/plsql-lab}">🧪 PL/SQL 실습장</a>
+    </nav>
+    <div th:each="entry : ${menu}" class="cat">
+        <!-- 현재 보고 있는 함수가 속한 그룹은 열린 상태로 그린다 (페이지 이동 시 접히지 않도록) -->
+        <details th:open="${f != null and f.category == entry.key}">
+            <summary th:attr="data-key=${entry.key}" th:text="${entry.key} + ' (' + ${#lists.size(entry.value)} + ')'">카테고리</summary>
+            <a th:each="m : ${entry.value}" th:href="@{/function/{id}(id=${m.id})}" th:text="${m.name}"
+               th:classappend="${f != null and f.id == m.id} ? 'active' : ''">함수</a>
+        </details>
+    </div>
+    <div class="plhead">PL/SQL</div>
+    <div th:each="entry : ${plmenu}" class="cat">
+        <details th:open="${p != null and p.category == entry.key}">
+            <summary th:attr="data-key='plsql:' + ${entry.key}" th:text="${entry.key} + ' (' + ${#lists.size(entry.value)} + ')'">카테고리</summary>
+            <a th:each="m : ${entry.value}" th:href="@{/plsql/{id}(id=${m.id})}" th:text="${m.title}"
+               th:classappend="${p != null and p.id == m.id} ? 'active' : ''">주제</a>
+        </details>
+    </div>
+    <div class="sidebar-foot">
+        <a class="small" th:href="@{/selftest}">🩺 예제 자가점검</a>
+        <a class="footlink" th:href="@{/settings}">⚙ 화면 설정</a>
+    </div>
+</aside>
+<details th:fragment="planhelp" class="planhelp">
+    <summary>📖 실행계획 읽는 법</summary>
+    <ul>
+        <li><b>읽는 순서</b>: 들여쓰기가 가장 깊은 줄부터, 같은 깊이면 위에서 아래로 실행됩니다. 결과는 위쪽 부모 연산으로 올라갑니다.</li>
+        <li><b>Id 앞의 *</b>: 아래 <b>Predicate Information</b> 에 조건이 있다는 표시입니다.
+            <code>access</code> = 인덱스/조인에서 <u>찾는</u> 조건(좋음), <code>filter</code> = 읽은 뒤 <u>걸러내는</u> 조건(읽은 양이 많다는 신호).</li>
+        <li><b>예상 계획</b> (Rows, Bytes, Cost): 실행하지 않고 통계로 추정한 값. Cost 는 상대 비교용이며 절대 시간이 아닙니다.</li>
+        <li><b>실제 계획</b> (ALLSTATS LAST): <code>Starts</code> 실행 횟수, <code>E-Rows</code> 예상 행수, <code>A-Rows</code> 실제 행수,
+            <code>A-Time</code> 실제 시간, <code>Buffers</code> 읽은 블록 수(논리 I/O), <code>Reads</code> 디스크에서 읽은 블록 수.</li>
+        <li><b>E-Rows 와 A-Rows 가 크게 다르면</b> 통계가 부정확하다는 뜻이고, 옵티마이저가 잘못된 계획을 고를 수 있습니다.</li>
+        <li><b>튜닝의 핵심 지표</b>는 시간보다 <b>Buffers</b> 입니다. 시간은 캐시 상태에 따라 흔들리지만 Buffers 는 일정합니다.</li>
+    </ul>
+</details>
+<details th:fragment="predhelp" class="planhelp">
+    <summary>📖 access 조건 vs filter 조건 (Predicate Information 읽는 법)</summary>
+    <p>실행계획 아래쪽 <b>Predicate Information</b> 은 각 단계(Id)에서 <u>어떤 조건이 어떤 역할로 쓰였는지</u> 알려 줍니다. 역할은 둘 중 하나입니다.</p>
+    <table class="grid predtbl">
+        <thead><tr><th></th><th>access (접근 조건)</th><th>filter (필터 조건)</th></tr></thead>
+        <tbody>
+        <tr><th>한 줄 뜻</th><td>데이터를 <b>찾아가는</b> 조건</td><td>이미 읽은 데이터를 <b>걸러내는</b> 조건</td></tr>
+        <tr><th>동작</th><td>인덱스 범위를 좁히거나 조인 키로 상대 행을 바로 찾음 → 필요한 곳만 읽는다</td><td>일단 읽은 행을 하나씩 검사해서 버림 → <u>읽은 양은 그대로</u></td></tr>
+        <tr><th>비용</th><td>읽는 양이 줄어든다 (좋음)</td><td>버려질 행까지 읽는다 (많이 버려질수록 낭비)</td></tr>
+        <tr><th>자주 나오는 곳</th><td><code>INDEX RANGE/UNIQUE SCAN</code>, <code>HASH JOIN</code>, <code>MERGE JOIN</code></td><td><code>TABLE ACCESS FULL</code>, <code>TABLE ACCESS BY INDEX ROWID</code>, <code>FILTER</code></td></tr>
+        <tr><th>튜닝 포인트</th><td>선행 컬럼 = 조건이 access 로 잡히는지</td><td>filter 로 버리는 비율이 크면 그 컬럼을 <b>인덱스에 포함/앞으로</b></td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li><b>같은 인덱스에서도 갈립니다.</b> 인덱스 (A, B, C) 에서 <code>A = 1 AND B &gt; 5 AND C = 3</code> 이면
+            A, B 는 <code>access</code>, 범위 조건(B) <u>뒤</u>에 있는 C 는 <code>filter</code> 가 됩니다 (인덱스 안에서 값을 걸러 낼 뿐 범위를 더 좁히지 못함).</li>
+        <li><b>선행 컬럼을 건너뛰면</b>(<code>B = 5</code> 만 조건) 인덱스를 써도 access 로 못 잡고 filter 가 되거나 Skip Scan/Full Scan 이 됩니다.</li>
+        <li><b>컬럼을 가공하면</b>(<code>UPPER(name) = 'KIM'</code>, <code>TO_CHAR(dt,'YYYY') = '2024'</code>, 형변환 <code>INTERNAL_FUNCTION(...)</code>)
+            일반 인덱스가 access 로 쓰이지 못하고 filter 로 밀립니다. 컬럼은 그대로 두고 값 쪽을 변환하거나 함수 기반 인덱스를 만드세요.</li>
+        <li><b>LIKE '%값'</b> 처럼 앞에 와일드카드가 있으면 인덱스 범위를 좁히지 못해 filter 가 됩니다. (<code>LIKE '값%'</code> 는 access 가능)</li>
+        <li><b>TABLE ACCESS BY INDEX ROWID 의 filter</b> 는 "인덱스로 찾은 행을 테이블 블록까지 가서야 걸러낸다"는 뜻입니다. 그 컬럼을 인덱스에 넣으면 테이블 방문 자체가 줄어듭니다.</li>
+        <li><b>확인 방법</b>: 실제 실행계획에서 해당 단계의 <code>A-Rows</code>(실제 통과 행)와 그 아래 단계의 읽은 행/<code>Buffers</code> 를 비교하세요. 읽은 건 많은데 A-Rows 가 훨씬 적으면 filter 에서 많이 버려진 것입니다.</li>
+    </ul>
+    <pre class="plan">Predicate Information (identified by operation id):
+---------------------------------------------------
+   2 - access("DEPTNO"=10)          &lt;- 인덱스에서 DEPTNO=10 인 범위만 읽음 (access)
+   3 - filter("SAL"&gt;2000)           &lt;- 테이블 행을 읽고 나서 SAL 조건으로 걸러냄 (filter)</pre>
+</details>
+</body>
+</html>

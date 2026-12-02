@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('튜닝 실습')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main id="tuningpage">
+        <h1>⚡ 튜닝 실습</h1>
+        <p class="lead">같은 조건에서 <b>나쁜 SQL / 좋은 SQL</b>(또는 인덱스 없음 / 있음)을 나란히 실행하고,
+            실행계획과 읽은 블록 수(Buffers)를 비교합니다.</p>
+        <div th:replace="~{fragments :: planhelp}"></div>
+        <div th:replace="~{fragments :: predhelp}"></div>
+
+        <section class="example" id="envbox">
+            <h3>1단계. 실습 데이터</h3>
+            <p id="envstatus">상태 확인 중…</p>
+            <div class="actions">
+                <button type="button" id="btn-setup">🧱 실습 데이터 준비 (T_CUST 1만 건, T_ORDER 20만 건)</button>
+                <button type="button" id="btn-reset" class="ghost">🗑 초기화 (테이블 삭제)</button>
+            </div>
+            <p class="note small-note">접속 계정에 테이블/인덱스 생성 권한이 필요합니다. 만들어지는 객체는
+                <code>T_CUST, T_ORDER</code> 와 <code>IDX_*</code> 인덱스뿐이며, 비교 실행 때마다 실습용 인덱스를 지웠다 다시 만듭니다.
+                준비에는 수 초~수십 초가 걸립니다.</p>
+            <div id="envmsg"></div>
+        </section>
+
+        <h3>2단계. 시나리오 선택 후 비교 실행</h3>
+        <details class="scn" th:each="sc, st : ${scenarios}" th:attr="data-id=${sc.id()}" th:open="${st.first}">
+            <summary th:text="${sc.title()}">시나리오</summary>
+            <p class="lead" th:text="${sc.goal()}"></p>
+            <div class="variants">
+                <div class="variant" th:each="v : ${sc.variants()}">
+                    <div class="vlabel" th:text="${v.label()}">변형</div>
+                    <div class="vidx">필요 인덱스:
+                        <span th:if="${#lists.isEmpty(v.prep())}" class="tag">없음</span>
+                        <span th:each="p : ${v.prep()}" class="tag" th:text="${p}"></span>
+                    </div>
+                    <textarea class="vsql sql" spellcheck="false" rows="4" th:text="${v.sql()}"></textarea>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" class="compare">⚖ 비교 실행</button>
+                <span class="hint">SQL 을 고쳐서 직접 실험해 볼 수 있습니다 (캐시 영향을 줄이려고 실제 계획은 1회 선실행 후 측정)</span>
+            </div>
+            <div class="cmpout"></div>
+            <div class="lessons">
+                <b>📌 배울 점</b>
+                <ul><li th:each="l : ${sc.lessons()}" th:text="${l}"></li></ul>
+            </div>
+        </details>
+    </main>
+</div>
+</body>
+</html>

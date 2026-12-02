@@ -1,0 +1,93 @@
+[
+  {
+    "id": "s1", "title": "1. 인덱스가 없을 때 vs 있을 때",
+    "goal": "고객 한 명(cust_id = 777)의 주문 20건을 찾습니다. T_ORDER 는 20만 건입니다.",
+    "lessons": [
+      "인덱스가 없으면 TABLE ACCESS FULL — 20만 건을 모두 읽습니다. 실제 실행계획의 Buffers(읽은 블록 수)를 보세요.",
+      "cust_id 인덱스를 만들면 INDEX RANGE SCAN + TABLE ACCESS BY INDEX ROWID 로 바뀌고 Buffers 가 수백 배 줄어듭니다.",
+      "SQL 은 그대로이고 인덱스만 달라졌다는 점에 주목하세요. 튜닝은 SQL 수정뿐 아니라 인덱스 설계도 포함합니다."
+    ],
+    "variants": [
+      {"label": "A. 인덱스 없음", "prep": [], "sql": "SELECT order_id, order_date, amount FROM t_order WHERE cust_id = 777"},
+      {"label": "B. cust_id 인덱스 있음", "prep": ["IDX_ORDER_CUST"], "sql": "SELECT order_id, order_date, amount FROM t_order WHERE cust_id = 777"}
+    ]
+  },
+  {
+    "id": "s2", "title": "2. 인덱스 컬럼을 가공하면 인덱스를 못 탄다",
+    "goal": "2025-03-15 주문 건수를 셉니다. 두 쿼리 모두 order_date 인덱스가 있는데 결과는 같습니다.",
+    "lessons": [
+      "TO_CHAR(order_date, ...) 처럼 컬럼 쪽을 함수로 가공하면 인덱스를 범위 탐색(RANGE SCAN)에 쓸 수 없어, 테이블 또는 인덱스 전체를 읽게 됩니다(TABLE ACCESS FULL 또는 INDEX FAST FULL SCAN). Predicate Information 에서 filter(TO_CHAR(...)) 를 확인하세요.",
+      "컬럼은 그대로 두고 상수 쪽을 변환하세요: order_date >= 시작 AND order_date < 다음날. 이렇게 하면 INDEX RANGE SCAN 이 됩니다.",
+      "같은 원리로 TRUNC(날짜), SUBSTR(컬럼), 컬럼 + 0, UPPER(컬럼)(함수기반 인덱스가 없을 때) 도 인덱스를 막습니다."
+    ],
+    "variants": [
+      {"label": "A. 컬럼을 TO_CHAR 로 가공 (나쁨)", "prep": ["IDX_ORDER_DATE"], "sql": "SELECT COUNT(*) FROM t_order WHERE TO_CHAR(order_date, 'YYYYMMDD') = '20250315'"},
+      {"label": "B. 범위 조건으로 변경 (좋음)", "prep": ["IDX_ORDER_DATE"], "sql": "SELECT COUNT(*) FROM t_order WHERE order_date >= DATE '2025-03-15' AND order_date < DATE '2025-03-16'"}
+    ]
+  },
+  {
+    "id": "s3", "title": "3. 암묵적 형변환",
+    "goal": "고객코드(cust_code, VARCHAR2)로 고객을 찾습니다. cust_code 에는 인덱스가 있습니다.",
+    "lessons": [
+      "문자 컬럼을 숫자와 비교하면 Oracle 이 컬럼 쪽을 TO_NUMBER(cust_code) 로 바꿔서 비교합니다. 결국 컬럼을 가공한 것과 같아 인덱스를 못 탑니다.",
+      "비교 대상의 타입을 컬럼과 맞추세요 (문자 컬럼은 '777'). 숫자 컬럼에 문자 상수를 비교하는 것은 상수 쪽이 변환되어 괜찮습니다.",
+      "실제로는 숫자가 아닌 값이 섞여 있으면 ORA-01722 오류까지 날 수 있어 더 위험합니다."
+    ],
+    "variants": [
+      {"label": "A. 숫자와 비교 (나쁨)", "prep": ["IDX_CUST_CODE"], "sql": "SELECT cust_name FROM t_cust WHERE cust_code = 777"},
+      {"label": "B. 문자와 비교 (좋음)", "prep": ["IDX_CUST_CODE"], "sql": "SELECT cust_name FROM t_cust WHERE cust_code = '777'"}
+    ]
+  },
+  {
+    "id": "s4", "title": "4. LIKE 앞쪽 와일드카드",
+    "goal": "고객명이 CUST00777 인 고객을 찾습니다. cust_name 에 인덱스가 있습니다.",
+    "lessons": [
+      "LIKE '%00777' 처럼 앞이 와일드카드이면 인덱스의 정렬 순서를 활용할 수 없어 전체를 훑습니다.",
+      "LIKE 'CUST00777%' 처럼 앞부분이 고정되면 INDEX RANGE SCAN 이 가능합니다.",
+      "뒷부분 검색이 꼭 필요하면 REVERSE 함수기반 인덱스, 또는 Oracle Text 같은 별도 기능을 검토합니다."
+    ],
+    "variants": [
+      {"label": "A. 앞쪽 % (나쁨)", "prep": ["IDX_CUST_NAME"], "sql": "SELECT cust_id FROM t_cust WHERE cust_name LIKE '%00777'"},
+      {"label": "B. 뒤쪽 % (좋음)", "prep": ["IDX_CUST_NAME"], "sql": "SELECT cust_id FROM t_cust WHERE cust_name LIKE 'CUST00777%'"}
+    ]
+  },
+  {
+    "id": "s5", "title": "5. 조인 방식 — HASH JOIN vs NESTED LOOPS (힌트)",
+    "goal": "고객 한 명(cust_code = '777')의 주문을 조인해서 조회합니다. 힌트로 조인 방식을 강제해 비교합니다.",
+    "lessons": [
+      "고객이 1명뿐이라 주문 20건만 찾으면 되는데, USE_HASH + FULL 힌트는 T_ORDER 20만 건을 전부 읽어 해시 조인합니다.",
+      "USE_NL + INDEX 힌트는 고객 1건을 찾은 뒤 그 cust_id 로 주문 인덱스를 찾아가 NESTED LOOPS 로 처리합니다. 소량 조인의 정석입니다.",
+      "반대로 양쪽이 모두 대량이면 HASH JOIN 이 유리합니다. 힌트는 학습·진단용이고, 운영에서는 통계/인덱스를 먼저 바로잡는 것이 우선입니다."
+    ],
+    "variants": [
+      {"label": "A. HASH JOIN + FULL SCAN 강제", "prep": ["IDX_ORDER_CUST", "IDX_CUST_CODE"], "sql": "SELECT /*+ LEADING(c) USE_HASH(o) FULL(o) */ c.cust_name, o.order_id, o.amount FROM t_cust c JOIN t_order o ON o.cust_id = c.cust_id WHERE c.cust_code = '777'"},
+      {"label": "B. NESTED LOOPS + 인덱스 강제", "prep": ["IDX_ORDER_CUST", "IDX_CUST_CODE"], "sql": "SELECT /*+ LEADING(c) USE_NL(o) INDEX(o idx_order_cust) */ c.cust_name, o.order_id, o.amount FROM t_cust c JOIN t_order o ON o.cust_id = c.cust_id WHERE c.cust_code = '777'"}
+    ]
+  },
+  {
+    "id": "s6", "title": "6. 커버링 인덱스 — 필요한 컬럼만 조회",
+    "goal": "고객 777 의 주문일 목록을 봅니다. (cust_id, order_date) 복합 인덱스가 있습니다.",
+    "lessons": [
+      "SELECT * 는 인덱스에 없는 컬럼까지 필요해서 인덱스를 읽은 뒤 매번 테이블 블록을 다시 읽습니다(TABLE ACCESS BY INDEX ROWID).",
+      "필요한 컬럼이 모두 인덱스 안에 있으면 테이블 접근 없이 INDEX RANGE SCAN 만으로 끝납니다(커버링 인덱스). Buffers 가 줄어듭니다.",
+      "습관적인 SELECT * 를 피하고 필요한 컬럼만 쓰는 것이 튜닝의 기본입니다."
+    ],
+    "variants": [
+      {"label": "A. SELECT * (테이블 접근 발생)", "prep": ["IDX_ORDER_COV"], "sql": "SELECT * FROM t_order WHERE cust_id = 777"},
+      {"label": "B. 인덱스 컬럼만 조회 (커버링)", "prep": ["IDX_ORDER_COV"], "sql": "SELECT cust_id, order_date FROM t_order WHERE cust_id = 777"}
+    ]
+  },
+  {
+    "id": "s7", "title": "7. Top-N — 정렬 없이 최신 10건",
+    "goal": "가장 최근 주문 10건을 가져옵니다. 같은 SQL 을 order_date 인덱스 없음/있음으로 비교합니다.",
+    "lessons": [
+      "인덱스가 없으면 20만 건을 모두 읽고 정렬한 뒤 10건만 남깁니다 (SORT ORDER BY STOPKEY).",
+      "order_date 인덱스가 있으면 이미 정렬된 인덱스를 끝에서부터 10건만 읽고 멈춥니다 (INDEX FULL SCAN DESCENDING + COUNT STOPKEY). 정렬이 사라집니다.",
+      "정렬 컬럼이 NOT NULL 이어야 인덱스로 ORDER BY 를 대신할 수 있습니다 (NULL 은 인덱스에 저장되지 않기 때문)."
+    ],
+    "variants": [
+      {"label": "A. 인덱스 없음", "prep": [], "sql": "SELECT * FROM (SELECT order_id, order_date FROM t_order ORDER BY order_date DESC) WHERE ROWNUM <= 10"},
+      {"label": "B. order_date 인덱스 있음", "prep": ["IDX_ORDER_DATE"], "sql": "SELECT * FROM (SELECT order_id, order_date FROM t_order ORDER BY order_date DESC) WHERE ROWNUM <= 10"}
+    ]
+  }
+]

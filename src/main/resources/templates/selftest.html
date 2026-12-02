@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('예제 자가점검')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main id="selftest">
+        <h1>⚙ 예제 자가점검</h1>
+        <p class="lead">모든 예제 SQL 을 현재 연결된 DB 에서 실행해 성공/실패를 보여 줍니다.
+            (Oracle 버전이나 NLS 설정에 따라 실패하는 예제를 찾을 때 사용하세요.)</p>
+        <p id="summary">실행 중…</p>
+        <table class="grid" id="stbl" hidden>
+            <thead><tr><th>상태</th><th>함수</th><th>SQL</th><th>첫 행 / 오류</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

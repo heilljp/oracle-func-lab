@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('PL/SQL 퀴즈')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main id="plquiz" th:attr="data-topic=${topicId}">
+        <h1>📝 PL/SQL 퀴즈</h1>
+        <p class="lead">보기에서 알맞은 답을 고르세요. 채점 후 해설과 관련 학습 페이지가 나옵니다.</p>
+        <div class="quizbar">
+            <label>범위
+                <select id="plcategory">
+                    <option value="">전체</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                </select>
+            </label>
+            <span class="score">정답 <b id="plright">0</b> / 시도 <b id="pltried">0</b></span>
+        </div>
+        <div id="plbox" class="example" hidden>
+            <div class="ex-head"><span id="pltopic" class="tag"></span></div>
+            <p id="plq" class="plq"></p>
+            <div id="plchoices" class="choices"></div>
+            <div id="plfeedback"></div>
+            <div id="plexplain" class="explain" hidden>
+                <div class="exp-title">💡 해설</div>
+                <p id="plexp"></p>
+                <a id="pllink" class="btn ghostlink" href="#">관련 주제 보기 →</a>
+            </div>
+            <div class="actions"><button type="button" id="plnext" hidden>다음 문제 →</button></div>
+        </div>
+        <button type="button" id="plstart" class="btn">문제 시작</button>
+    </main>
+</div>
+</body>
+</html>

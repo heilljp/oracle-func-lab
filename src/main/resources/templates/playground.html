@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('SQL 실습장')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <h1>▶ SQL 실습장</h1>
+        <p class="lead">SELECT / WITH 조회문만 실행됩니다. 결과는 최대 200행까지 표시됩니다. (Ctrl + Enter 로 실행)</p>
+        <div th:replace="~{fragments :: predhelp}"></div>
+        <details class="planhelp">
+            <summary>📖 실행계획 / AUTOTRACE 버튼 설명</summary>
+            <ul>
+                <li><b>📋 예상 실행계획</b>: SQL 을 <u>실행하지 않고</u> 옵티마이저가 세운 계획과 예상 Cost 를 봅니다. (EXPLAIN PLAN)</li>
+                <li><b>▶ 실제 실행계획</b>: SQL 을 한 번 실행하고 <code>A-Rows</code>, <code>A-Time</code>, <code>Buffers</code> 같은 <u>실제 수치</u>를 봅니다.</li>
+                <li><b>📊 AUTOTRACE</b>: SQL*Plus 의 <code>SET AUTOTRACE ON</code> 과 같은 구성 — <b>결과 + 실행계획 + 실행 통계</b>. 통계의 <code>consistent gets</code>(읽은 블록 수)를 줄이는 것이 튜닝의 목표입니다.</li>
+                <li><b>💡 튜닝 가이드</b>: 필요한 인덱스와 개선 포인트를 안내합니다. (실행 안 함)</li>
+                <li>같은 AUTOTRACE 를 <b>두 번</b> 실행해 보세요. 첫 실행은 디스크 읽기(<code>physical reads</code>)와 파싱(<code>recursive calls</code>)이 많고, 두 번째는 캐시 덕분에 줄어듭니다. 그래서 시간보다 <code>consistent gets</code> 로 비교해야 합니다.</li>
+                <li>통계/실제 계획에는 <code>GRANT SELECT_CATALOG_ROLE</code> 이 필요합니다. 적용 여부는 <a th:href="@{/plan}">실행계획 분석기</a>의 🔒 권한 점검에서 확인하세요.</li>
+            </ul>
+        </details>
+
+        <div class="example">
+            <textarea class="sql big" spellcheck="false" rows="7">SELECT e.ename,
+       e.sal,
+       NVL(e.comm, 0)              AS comm,
+       TO_CHAR(e.hiredate, 'YYYY-MM-DD') AS hired,
+       d.dname
+  FROM emp e JOIN dept d ON e.deptno = d.deptno
+ WHERE e.sal > 2000
+ ORDER BY e.sal DESC</textarea>
+            <div class="actions">
+                <button type="button" class="run">▶ 실행</button>
+                <button type="button" class="pl-est alt">📋 예상 실행계획</button>
+                <button type="button" class="pl-act alt">▶ 실제 실행계획</button>
+                <button type="button" class="pl-trace alt">📊 AUTOTRACE</button>
+                <button type="button" class="advise ghost">💡 튜닝 가이드</button>
+            </div>
+            <label class="chk"><input type="checkbox" class="showrows" checked> AUTOTRACE 에서 결과 행도 표시 (끄면 SQL*Plus 의 TRACEONLY 처럼 통계·계획만)</label>
+            <div class="out"></div>
+            <div class="adv"></div>
+        </div>
+
+        <h2>연습용 테이블</h2>
+        <div class="two">
+            <div>
+                <b>EMP</b> (사원)
+                <pre class="syntax">EMPNO  NUMBER(4)   사원번호
+ENAME  VARCHAR2    이름
+JOB    VARCHAR2    직무
+MGR    NUMBER(4)   상사 사원번호
+HIREDATE DATE      입사일
+SAL    NUMBER(7,2) 급여
+COMM   NUMBER(7,2) 커미션
+DEPTNO NUMBER(2)   부서번호</pre>
+            </div>
+            <div>
+                <b>DEPT</b> (부서)
+                <pre class="syntax">DEPTNO NUMBER(2)   부서번호
+DNAME  VARCHAR2    부서명
+LOC    VARCHAR2    위치</pre>
+                <p class="note">DUAL 테이블: <code>SELECT 함수(값) FROM DUAL</code> 로 함수만 간단히 시험할 수 있습니다.</p>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
