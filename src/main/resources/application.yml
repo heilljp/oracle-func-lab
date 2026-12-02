@@ -1,6 +1,5 @@
 server:
   port: 8080
-  address: 127.0.0.1   # 이 PC에서만 접속 (외부 접속 차단)
 
 spring:
   application:
