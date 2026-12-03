@@ -22,6 +22,8 @@
         <a th:href="@{/plsql}">🧩 PL/SQL 학습</a>
         <a th:href="@{/plsql/quiz}">📝 PL/SQL 퀴즈</a>
         <a th:href="@{/plsql-lab}">🧪 PL/SQL 실습장</a>
+        <a th:href="@{/theory}">📚 이론 정리</a>
+        <a th:href="@{/glossary}">📖 용어 사전</a>
     </nav>
     <div th:each="entry : ${menu}" class="cat">
         <!-- 현재 보고 있는 함수가 속한 그룹은 열린 상태로 그린다 (페이지 이동 시 접히지 않도록) -->
@@ -37,6 +39,14 @@
             <summary th:attr="data-key='plsql:' + ${entry.key}" th:text="${entry.key} + ' (' + ${#lists.size(entry.value)} + ')'">카테고리</summary>
             <a th:each="m : ${entry.value}" th:href="@{/plsql/{id}(id=${m.id})}" th:text="${m.title}"
                th:classappend="${p != null and p.id == m.id} ? 'active' : ''">주제</a>
+        </details>
+    </div>
+    <div class="plhead">이론 정리</div>
+    <div th:each="entry : ${tmenu}" class="cat">
+        <details th:open="${t != null and t.category == entry.key}">
+            <summary th:attr="data-key='theory:' + ${entry.key}" th:text="${entry.key} + ' (' + ${#lists.size(entry.value)} + ')'">분류</summary>
+            <a th:each="m : ${entry.value}" th:href="@{/theory/{id}(id=${m.id})}" th:text="${m.title}"
+               th:classappend="${t != null and t.id == m.id} ? 'active' : ''">주제</a>
         </details>
     </div>
     <div class="sidebar-foot">

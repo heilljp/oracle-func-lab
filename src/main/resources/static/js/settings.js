@@ -71,7 +71,15 @@
         var theme = s.theme;
         if (theme === 'system') theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         r.setAttribute('data-theme', theme);
-        if (theme === 'dark') st.setProperty('--accent-soft', mix(rgb, [17, 24, 39], 0.78));
+        if (theme === 'dark') {
+            st.setProperty('--accent-soft', mix(rgb, [17, 24, 39], 0.78));
+            // 어두운 배경에서 링크·강조 글자가 흐려 보이지 않도록 강조색을 밝게 보정
+            var tx = rgb, k = 0;
+            while (lum(tx) < 0.30 && k < 10) { tx = hex2rgb(mix(tx, [255, 255, 255], 0.12)); k++; }
+            st.setProperty('--accent-text', '#' + tx.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''));
+        } else {
+            st.removeProperty('--accent-text');
+        }
     }
     window.LabSettings = {load: load, save: save, apply: apply, DEFAULTS: DEFAULTS, ACCENT_SOFT: ACCENT_SOFT};
     apply(load());

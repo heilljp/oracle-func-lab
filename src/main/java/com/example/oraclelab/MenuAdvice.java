@@ -12,10 +12,17 @@ public class MenuAdvice {
 
     private final FuncCatalog catalog;
     private final PlsqlCatalog plsql;
+    private final TheoryCatalog theory;
 
-    public MenuAdvice(FuncCatalog catalog, PlsqlCatalog plsql) {
+    public MenuAdvice(FuncCatalog catalog, PlsqlCatalog plsql, TheoryCatalog theory) {
         this.catalog = catalog;
         this.plsql = plsql;
+        this.theory = theory;
+    }
+
+    @ModelAttribute("tmenu")
+    public Map<String, List<TheoryTopic>> tmenu() {
+        return theory.byCategory();
     }
 
     @ModelAttribute("plmenu")

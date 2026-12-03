@@ -11,7 +11,7 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/** functions.json 을 읽어 메모리에 보관하는 함수 카탈로그  */
+/** functions.json 을 읽어 메모리에 보관하는 함수 카탈로그 */
 @Component
 public class FuncCatalog {
 
@@ -33,7 +33,7 @@ public class FuncCatalog {
         return all;
     }
 
-    /** 카테고리 등장 순서를 유지한 카테고리 → 함수 목록   */
+    /** 카테고리 등장 순서를 유지한 카테고리 → 함수 목록 */
     public Map<String, List<FuncDoc>> byCategory() {
         return all.stream().collect(Collectors.groupingBy(
                 FuncDoc::category, LinkedHashMap::new, Collectors.toList()));

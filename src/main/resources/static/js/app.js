@@ -1219,3 +1219,77 @@ function renderPredicates(el, lines) {
         navigator.permissions.query({name: 'local-fonts'}).then(r => { if (r.state === 'granted') exactScan(false); }).catch(() => {});
     }
 })();
+
+// ---- 이론 정리: 주제 아래 확인 퀴즈 ----
+(function () {
+    document.querySelectorAll('.tquiz').forEach(box => {
+        const answer = Number(box.dataset.answer);
+        const btns = box.querySelectorAll('.choices button');
+        btns.forEach(b => b.addEventListener('click', () => {
+            const picked = Number(b.dataset.i);
+            btns.forEach(x => {
+                x.disabled = true;
+                if (Number(x.dataset.i) === answer) x.classList.add('right');
+            });
+            if (picked !== answer) b.classList.add('wrong');
+            const ex = box.querySelector('.explain');
+            ex.hidden = false;
+            ex.querySelector('.verdict').textContent = picked === answer ? '정답입니다.' : '오답입니다.';
+        }));
+    });
+})();
+
+// ---- 용어 사전: 검색 / 분류 필터 / 관련 용어 이동 ----
+(function () {
+    const list = document.getElementById('gl-list');
+    if (!list) return;
+    const q = document.getElementById('gl-q'), cnt = document.getElementById('gl-count'), empty = document.getElementById('gl-empty');
+    const items = Array.from(list.querySelectorAll('details.gloss'));
+    let cat = '';
+    const norm = s => s.toLowerCase().replace(/\s+/g, '');
+    items.forEach(d => { d._text = norm(d.textContent); });
+    function apply() {
+        const k = norm(q.value);
+        let n = 0;
+        items.forEach(d => {
+            const ok = (!cat || d.dataset.cat === cat) && (!k || d._text.includes(k));
+            d.hidden = !ok;
+            if (ok) n++;
+        });
+        cnt.textContent = n + ' / ' + items.length + '개';
+        empty.hidden = n > 0;
+    }
+    q.addEventListener('input', apply);
+    document.querySelectorAll('#gl-cats .chipbtn').forEach(b => b.addEventListener('click', () => {
+        cat = b.dataset.cat;
+        document.querySelectorAll('#gl-cats .chipbtn').forEach(x => x.classList.toggle('on', x === b));
+        apply();
+    }));
+    list.addEventListener('click', e => {
+        const a = e.target.closest('.gl-link');
+        if (!a) return;
+        e.preventDefault();
+        const target = items.find(d => d.dataset.term === a.dataset.go);
+        if (!target) { q.value = a.dataset.go; apply(); return; }
+        q.value = ''; cat = '';
+        document.querySelectorAll('#gl-cats .chipbtn').forEach(x => x.classList.toggle('on', x.dataset.cat === ''));
+        apply();
+        target.open = true;
+        target.classList.add('flash');
+        target.scrollIntoView({block: 'center'});
+        setTimeout(() => target.classList.remove('flash'), 1500);
+    });
+    apply();
+})();
+
+// ---- 용어 사전: 실습 SQL 입력창을 내용 길이에 맞게 자동으로 키움 ----
+(function () {
+    const fit = ta => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px'; };
+    document.querySelectorAll('details.gloss').forEach(d => {
+        d.addEventListener('toggle', () => { if (d.open) d.querySelectorAll('.gdemo textarea.sql').forEach(fit); });
+    });
+    document.querySelectorAll('.gdemo textarea.sql').forEach(ta => ta.addEventListener('input', () => fit(ta)));
+    document.addEventListener('click', ev => {   // ↺ 원래대로 후에도 맞춤
+        if (ev.target.closest('.gdemo button.reset')) setTimeout(() => ev.target.closest('.example').querySelectorAll('textarea.sql').forEach(fit), 0);
+    });
+})();

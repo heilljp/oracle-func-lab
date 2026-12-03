@@ -176,3 +176,51 @@ ALTER USER sqlp QUOTA UNLIMITED ON USERS;
 
 ## 강조 색 직접 지정
 화면 설정 > **강조 색**에서 기본 5색 외에 **색 상자(컬러 피커)** 또는 `#RRGGBB` 코드를 직접 입력해 원하는 색을 쓸 수 있습니다. 연한 배경색(hover·칩)은 선택한 색에서 자동 계산되고(밝은/어두운 테마 각각), 노랑처럼 밝은 색을 고르면 버튼 글자가 자동으로 어두운 색으로 바뀝니다. 설정은 브라우저(localStorage)에 저장되며 "기본값으로 되돌리기"로 초기화됩니다.
+
+
+## 다크 테마 가독성 보정
+배울 점·진단 항목·AUTOTRACE 옵션 등 밝은 배경이 고정돼 다크 테마에서 글자가 안 보이던 상자를 어두운 배경으로 바꿨고, 활성 메뉴 글자색도 보정했습니다. 다크 테마의 모든 주요 화면을 대비 검사(명암비 3 미만 0건)로 확인했습니다.
+
+
+## 이론 정리 (정규화)
+사이드바 **📚 이론 정리** 메뉴. `theory.json` 에 주제를 추가하면 메뉴·목록에 자동 반영됩니다(주제 → 절(문단/표/예시) → 핵심 요약 → 확인 퀴즈).
+현재 분류 **정규화** 8개 주제: 정규화 개요(이상 현상·함수적 종속), 1NF, 2NF, 3NF, BCNF, 4NF·5NF, 반정규화, 한눈에 정리. 퀴즈 24문항은 주제 페이지 아래에서 바로 풀 수 있습니다.
+새 이론 분류를 추가하려면 `theory.json` 배열에 `{id, category, title, summary, sections[], keypoints[], quiz[]}` 를 이어 붙이면 됩니다. `TheoryCatalogTest` 가 id 중복·정답 번호 범위를 점검합니다.
+
+
+## Eclipse 에서 열기
+표준 Maven 프로젝트라서 별도 Eclipse 설정 파일 없이 가져올 수 있습니다 (`.project`/`.classpath` 는 Eclipse 가 만들어 줍니다).
+
+**준비**: JDK 17 이상, Eclipse IDE for Enterprise Java and Web Developers (또는 m2e 가 들어 있는 Eclipse 2023-09 이후).
+1. `File > Import > Maven > Existing Maven Projects` → Root Directory 로 **pom.xml 이 있는 폴더**를 선택 → Finish.
+   (폴더가 `oracle-func-lab\oracle-func-lab` 처럼 겹쳐 있지 않은지 확인하세요.)
+2. 첫 가져오기는 라이브러리를 내려받느라 몇 분 걸립니다. 우측 아래 진행 표시가 끝날 때까지 기다리세요.
+3. `Window > Preferences > Java > Installed JREs` 에서 **JDK 17 이상**이 기본으로 잡혀 있는지 확인 (JRE 만 있으면 컴파일이 안 됩니다).
+4. 실행: `src/main/java/com/example/oraclelab/OracleFuncLabApplication.java` 우클릭 → `Run As > Java Application`.
+   - Oracle 없이 화면만 보려면 `Run > Run Configurations > Arguments > Program arguments` 에 `--spring.profiles.active=h2`.
+   - Oracle 접속 정보는 `Environment` 탭에 `ORACLE_URL`, `ORACLE_USER`, `ORACLE_PASSWORD` 로 넣거나 `application.yml` 을 수정.
+   - 콘솔 한글이 깨지면 같은 화면 `Common > Encoding` 을 `UTF-8` 로.
+5. 접속: http://localhost:8080
+
+**문제 해결**
+- `Unresolved compilation problems` 나 클래스가 없다는 오류: `Project > Clean...` 후, 프로젝트 우클릭 `Maven > Update Project...` (Alt+F5, *Force Update* 체크). 그래도 같으면 `target` 폴더를 지우고 다시 빌드.
+- 빨간 X 가 `pom.xml` 에 뜸: 대개 인터넷/프록시 문제로 라이브러리를 못 받은 것입니다. `Maven > Update Project` 를 다시 실행.
+- 한글이 깨져 보임: `Window > Preferences > General > Workspace > Text file encoding` 을 `UTF-8` 로.
+- 터미널에서 실행하려면 Eclipse 와 상관없이 `.\mvnw.cmd clean spring-boot:run` 으로도 됩니다.
+
+
+## 용어 사전
+사이드바 **📖 용어 사전**: 모델링·정규화, SQL 기본, 조인·서브쿼리, 옵티마이저·실행계획, 인덱스, 튜닝·조인 방식, 트랜잭션·락, 오라클 구조, PL/SQL 분류의 용어 119개를 가나다 순으로 정리했습니다. 검색(용어·영문·설명), 분류 필터, 관련 용어 클릭 이동을 지원합니다.
+용어를 추가하려면 `glossary.json` 배열에 `{term, en, category, def, tip, related[]}` 를 이어 붙이면 됩니다. `GlossaryCatalogTest` 가 용어 중복과 관련 용어 오타를 점검합니다.
+
+
+## 다크 테마 링크 색
+다크 테마에서는 강조색이 어두운 배경에서 흐려 보이지 않도록, 링크·강조 글자에 쓰는 색(--accent-text)을 자동으로 밝게 보정합니다 (버튼·활성 메뉴 배경은 선택한 강조색 그대로).
+
+
+## 용어 사전: 상세 설명
+용어 항목에는 선택 필드 `detail`(상세 설명 문단 배열)과 `example`(예시 코드/표)을 넣을 수 있습니다. 현재 **이행 함수 종속**에 성립 조건, 쉬운 해석, 문제점, 해결, 부분 종속과의 차이, 함정, 찾는 요령과 예제를 넣었습니다. 다른 용어도 같은 방식으로 늘릴 수 있습니다.
+
+
+## 용어 사전: 데이터로 확인하기
+용어 항목의 선택 필드 `demo`(제목·설명·SQL 목록)를 넣으면 그 용어 안에서 EMP/DEPT 데이터에 SQL 을 바로 실행해 볼 수 있습니다. **이행 함수 종속**에 7단계(합친 모습 → 중복 확인 → 종속 성립 검증 → 갱신/삽입 이상 재현 → 분해 후 복원)를 넣었습니다. Oracle 과 H2 모두 EMP/DEPT 로 동작합니다.

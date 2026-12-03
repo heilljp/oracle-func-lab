@@ -6,7 +6,7 @@
     <aside th:replace="~{fragments :: sidebar}"></aside>
     <main id="plab">
         <h1>🧪 PL/SQL 실습장</h1>
-        <div class="err" th:if="${!oracle}" style="margin:8px 0;padding:10px;border:1px solid #fecdca;background:#fef3f2;border-radius:8px">
+        <div class="err" th:if="${!oracle}" style="margin:8px 0;padding:10px;border-radius:8px">
             H2 데모 모드에서는 PL/SQL 을 <b>실행할 수 없습니다</b> (Oracle 전용). 코드를 읽고 <b>🔎 검증만</b> 으로 안전 규칙을 확인해 보는 것까지만 가능합니다.
         </div>
         <p class="lead">프로시저, 함수, 패키지, 트리거, 익명 블록을 직접 만들고 실행합니다.
