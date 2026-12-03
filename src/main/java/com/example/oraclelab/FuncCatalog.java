@@ -11,7 +11,7 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/** functions.json 을 읽어 메모리에 보관하는 함수 카탈로그 */
+/** functions.json 을 읽어 메모리에 보관하는 함수 카탈로그  */
 @Component
 public class FuncCatalog {
 
