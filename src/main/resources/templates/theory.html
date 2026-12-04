@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('이론 정리')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <h1>📚 이론 정리</h1>
+        <p class="lead">SQL 을 쓰기 전에 알아 두면 좋은 이론을 주제별로 정리했습니다. 주제 <b th:text="${total}">0</b>개 —
+            각 주제는 <b>설명 → 예시 → 핵심 요약 → 확인 퀴즈</b> 순서입니다.</p>
+        <div class="note">💡 추천 순서: 정규화 개요 → 1NF → 2NF → 3NF → BCNF → 4NF·5NF → 반정규화 → 한눈에 정리</div>
+        <div class="cards">
+            <div class="card" th:each="entry : ${tmenu}">
+                <h3 th:text="${entry.key}">분류</h3>
+                <ul class="plist">
+                    <li th:each="x : ${entry.value}">
+                        <a th:href="@{/theory/{id}(id=${x.id})}" th:text="${x.title}">주제</a>
+                        <div class="muted" th:text="${x.summary}"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

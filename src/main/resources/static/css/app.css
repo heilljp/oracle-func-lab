@@ -272,3 +272,9 @@ details.gloss.flash { outline: 2px solid var(--accent); }
 .gdemo { margin: 14px 0; }
 .gdemo h4 { margin: 8px 0; }
 .gdemo .example { margin: 10px 0; }
+
+/* 어두운 테마: 실행계획 연산 설명(.findings dd), 채점 상태 글자 */
+html[data-theme="dark"] .findings dd { color: #cdd4e4; }
+html[data-theme="dark"] .findings dt { color: var(--ink); }
+html[data-theme="dark"] .unit.okk .st { color: #4ade80; }
+html[data-theme="dark"] .unit.bad .st, html[data-theme="dark"] .unit.bad .msg { color: #fda29b; }

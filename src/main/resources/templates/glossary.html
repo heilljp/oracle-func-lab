@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head('용어 사전')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <h1>📖 용어 사전</h1>
+        <p class="lead">SQL·모델링·튜닝·PL/SQL 에서 자주 나오는 용어 <b th:text="${#lists.size(terms)}">0</b>개를 가나다 순으로 정리했습니다.
+            검색하거나 분류를 눌러 좁혀 보세요. 용어를 누르면 설명이 펼쳐집니다.</p>
+        <div class="glossbar">
+            <input type="search" id="gl-q" placeholder="용어·영문·설명 검색 (예: 인덱스, join, 락)" autocomplete="off">
+            <span class="muted" id="gl-count"></span>
+        </div>
+        <div class="glosscats" id="gl-cats">
+            <button type="button" class="chipbtn on" data-cat="">전체</button>
+            <button type="button" class="chipbtn" th:each="c : ${cats}" th:attr="data-cat=${c}" th:text="${c}">분류</button>
+        </div>
+        <div id="gl-list">
+            <details class="gloss" th:each="g : ${terms}" th:attr="data-cat=${g.category},data-term=${g.term}">
+                <summary>
+                    <b th:text="${g.term}">용어</b>
+                    <span class="en" th:if="${!#strings.isEmpty(g.en)}" th:text="${g.en}">English</span>
+                    <span class="gcat" th:text="${g.category}">분류</span>
+                </summary>
+                <p th:text="${g.def}">설명</p>
+                <div class="gdetail" th:if="${g.detail != null and !g.detail.isEmpty()}">
+                    <p th:each="d : ${g.detail}" th:text="${d}">상세</p>
+                </div>
+                <pre class="code" th:if="${!#strings.isEmpty(g.example)}" th:text="${g.example}">예시</pre>
+                <div class="gdemo" th:if="${g.demo != null and !g.demo.isEmpty()}">
+                    <h4>📊 실제 데이터로 확인하기 <small>(EMP / DEPT 에 바로 실행됩니다. SQL 을 고쳐 봐도 됩니다)</small></h4>
+                    <div class="example" th:each="ex : ${g.demo}">
+                        <div class="ex-head"><b th:text="${ex.title}">제목</b> — <span th:text="${ex.desc}">설명</span></div>
+                        <textarea class="sql" spellcheck="false" rows="3" th:text="${ex.sql}"></textarea>
+                        <div class="actions">
+                            <button type="button" class="run">▶ 실행</button>
+                            <button type="button" class="reset" th:attr="data-orig=${ex.sql}">↺ 원래대로</button>
+                        </div>
+                        <div class="out"></div>
+                    </div>
+                </div>
+                <p class="gtip" th:if="${!#strings.isEmpty(g.tip)}">💡 <span th:text="${g.tip}"></span></p>
+                <p class="grel" th:if="${g.related != null and !g.related.isEmpty()}">관련 용어:
+                    <a href="#" class="gl-link" th:each="r : ${g.related}" th:attr="data-go=${r}" th:text="${r}">관련어</a>
+                </p>
+            </details>
+        </div>
+        <p class="muted" id="gl-empty" hidden>검색 결과가 없습니다. 다른 단어로 찾아 보세요.</p>
+    </main>
+</div>
+</body>
+</html>

@@ -1288,7 +1288,7 @@ function renderPredicates(el, lines) {
     document.querySelectorAll('details.gloss').forEach(d => {
         d.addEventListener('toggle', () => { if (d.open) d.querySelectorAll('.gdemo textarea.sql').forEach(fit); });
     });
-    document.querySelectorAll('.gdemo textarea.sql').forEach(ta => ta.addEventListener('input', () => fit(ta)));
+    document.querySelectorAll('.gdemo textarea.sql').forEach(ta => { ta.addEventListener('input', () => fit(ta)); fit(ta); });
     document.addEventListener('click', ev => {   // ↺ 원래대로 후에도 맞춤
         if (ev.target.closest('.gdemo button.reset')) setTimeout(() => ev.target.closest('.example').querySelectorAll('textarea.sql').forEach(fit), 0);
     });

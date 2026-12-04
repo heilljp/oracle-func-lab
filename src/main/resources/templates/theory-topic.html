@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head th:replace="~{fragments :: head(${t.title})}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar}"></aside>
+    <main>
+        <div class="crumb"><a th:href="@{/theory}">이론 정리</a> › <span th:text="${t.category}"></span></div>
+        <h1 th:text="${t.title}">주제</h1>
+        <p class="lead" th:text="${t.summary}">요약</p>
+
+        <section class="tsec" th:each="s : ${t.sections}">
+            <h2 th:if="${!#strings.isEmpty(s.heading)}" th:text="${s.heading}">절 제목</h2>
+            <p th:each="para : ${s.body}" th:text="${para}" th:if="${s.body != null}">문단</p>
+            <div class="tblwrap" th:if="${s.table != null}">
+                <table class="grid">
+                    <thead><tr><th th:each="h : ${s.table.head}" th:text="${h}"></th></tr></thead>
+                    <tbody><tr th:each="row : ${s.table.rows}"><td th:each="c : ${row}" th:text="${c}"></td></tr></tbody>
+                </table>
+            </div>
+            <pre class="code" th:if="${!#strings.isEmpty(s.example)}" th:text="${s.example}">예시</pre>
+        </section>
+
+        <section class="gdemo" th:if="${t.demo != null and !t.demo.isEmpty()}">
+            <h2>📊 직접 실행해 보기 <small>(SQL 을 고쳐서 실행해도 됩니다)</small></h2>
+            <div class="example" th:each="ex : ${t.demo}">
+                <div class="ex-head"><b th:text="${ex.title}">제목</b> — <span th:text="${ex.desc}">설명</span></div>
+                <textarea class="sql" spellcheck="false" rows="3" th:text="${ex.sql}"></textarea>
+                <div class="actions">
+                    <button type="button" class="run">▶ 실행</button>
+                    <button type="button" class="reset" th:attr="data-orig=${ex.sql}">↺ 원래대로</button>
+                </div>
+                <div class="out"></div>
+            </div>
+        </section>
+
+        <div class="keypts" th:if="${t.keypoints != null and !t.keypoints.isEmpty()}">
+            <b>✅ 핵심 요약</b>
+            <ul><li th:each="k : ${t.keypoints}" th:text="${k}"></li></ul>
+        </div>
+
+        <h2 th:if="${t.quiz != null and !t.quiz.isEmpty()}">📝 확인 퀴즈</h2>
+        <div class="tquiz" th:each="z, st : ${t.quiz}" th:attr="data-answer=${z.answer}">
+            <p class="tq"><b th:text="${st.count} + '.'">1.</b> <span th:text="${z.q}">문제</span></p>
+            <div class="choices">
+                <button type="button" th:each="c, cs : ${z.choices}" th:attr="data-i=${cs.index}"
+                        th:text="${cs.count} + ') ' + ${c}">보기</button>
+            </div>
+            <div class="explain" hidden><b class="verdict"></b> <span th:text="${z.explain}">해설</span></div>
+        </div>
+
+        <div class="pager">
+            <a class="btn ghostlink" th:if="${prev != null}" th:href="@{/theory/{id}(id=${prev.id})}" th:text="'← ' + ${prev.title}">이전</a>
+            <a class="btn" th:if="${next != null}" th:href="@{/theory/{id}(id=${next.id})}" th:text="${next.title} + ' →'">다음</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>
